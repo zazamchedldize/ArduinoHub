@@ -67,6 +67,7 @@
       if (now > nextBolt) {
         bolt = makeBolt(now);
         nextBolt = now + rnd(8000, 16000);
+        document.dispatchEvent(new CustomEvent("doom:bolt"));
       }
 
       if (bolt) {
@@ -187,6 +188,11 @@
 
     document.body.appendChild(sigil);
 
+    // მეორე, პატარა წრე ქვედა მარცხენა კუთხეში
+    const mini = sigil.cloneNode(true);
+    mini.id = "doom-sigil-mini";
+    document.body.appendChild(mini);
+
     /* მოტივტივე ნამსხვრევები და რუნები */
     const field = document.createElement("div");
     field.id = "doom-field";
@@ -212,50 +218,27 @@
 
     if (reduce) return;
 
-    /* ალისფერი განზომილების წრე: ჩანს მხოლოდ ფონის გახლეჩის შემდეგ */
-    const chaos = el("svg", { viewBox: "-300 -300 600 600", id: "chaos-sigil", class: "doom-fx", "aria-hidden": "true" });
-    const layer = (cls) => el("g", { class: cls }, chaos);
+    /* პარალაქსი: წრეები მსუბუქად მიჰყვება მაუსს */
+    let moving = false;
+    addEventListener("pointermove", (e) => {
+      if (moving || e.pointerType !== "mouse") return;
+      moving = true;
+      requestAnimationFrame(() => {
+        const s = document.documentElement.style;
+        s.setProperty("--doom-px", ((e.clientX / innerWidth - 0.5) * -26).toFixed(1) + "px");
+        s.setProperty("--doom-py", ((e.clientY / innerHeight - 0.5) * -26).toFixed(1) + "px");
+        moving = false;
+      });
+    }, { passive: true });
 
-    const rim = layer("doom-spin rev");
-    circle(rim, 294); circle(rim, 286); circle(rim, 246);
-    runeBand(rim, 266, 32, 1.35);
-
-    const squares = layer("doom-spin slow");
-    for (let i = 0; i < 3; i++) {
-      el("polygon", { points: polygon(4, 244), transform: `rotate(${i * 30})` }, squares);
-    }
-
-    const web = layer("doom-spin fast");
-    el("polygon", { points: polygon(8, 170, 3) }, web);
-    circle(web, 170); circle(web, 128, { "stroke-dasharray": "18 8 3 8" });
-
-    const heart = layer("doom-spin rev fast");
-    runeBand(heart, 94, 12, 1.2);
-    circle(heart, 66);
-    for (let i = 0; i < 6; i++) {
-      el("ellipse", { rx: 20, ry: 66, transform: `rotate(${i * 30})` }, heart);
-    }
-    document.body.appendChild(chaos);
-
-    /* ფონის გახლეჩა ყოველ 5-10 წამში */
-    const rift = document.createElement("div");
-    rift.id = "doom-rift";
-    rift.className = "doom-fx";
-    rift.setAttribute("aria-hidden", "true");
-    rift.innerHTML = "<i></i>";
-    document.body.appendChild(rift);
-
-    const root = document.documentElement;
-    const nextRift = () => {
-      setTimeout(() => {
-        if (document.hidden || isWinter()) { nextRift(); return; }
-        rift.classList.add("open");
-        // ფერი იცვლება მაშინ, როცა ნაპრალი ყველაზე ფართოა
-        setTimeout(() => root.classList.toggle("rift-crimson"), 550);
-        setTimeout(() => { rift.classList.remove("open"); nextRift(); }, 1200);
-      }, 5000 + Math.random() * 5000);
-    };
-    nextRift();
+    /* ელვის დარტყმისას ჯადოსნური წრე ენერგიით ივსება */
+    let charge = null;
+    document.addEventListener("doom:bolt", () => {
+      const root = document.documentElement;
+      root.classList.add("doom-charged");
+      clearTimeout(charge);
+      charge = setTimeout(() => root.classList.remove("doom-charged"), 900);
+    });
 
     /* ენერგიის კვალი მაუსზე და აფეთქება დაჭერისას */
     const canvas = document.createElement("canvas");
