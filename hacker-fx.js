@@ -115,6 +115,176 @@
     });
   }
 
+  /* ===== მაგია: რუნების წრე, ნამსხვრევები, ენერგიის კვალი =====
+     ყველა სიმბოლო აქვე გენერირდება. /winter რეჟიმში CSS ყველაფერს მალავს. */
+  (() => {
+    const NS = "http://www.w3.org/2000/svg";
+    const mobile = matchMedia("(max-width: 700px)").matches;
+    const isWinter = () => document.documentElement.classList.contains("winter-mode") ||
+      document.body.classList.contains("winter-mode");
+
+    // მუდმივი "შემთხვევითობა", რომ რუნები ყოველ გვერდზე ერთნაირი იყოს
+    let seed = 7;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+    // რუნა: ვერტიკალური ღერძი და რამდენიმე დახრილი შტრიხი
+    const rune = () => {
+      const pick = (a) => a[Math.floor(rand() * a.length)];
+      let d = "M0 -9V9";
+      for (let i = 0; i < 3; i++) {
+        d += `M${pick([-5, 0, 5])} ${pick([-9, -4, 0])}L${pick([-5, 0, 5])} ${pick([0, 4, 9])}`;
+      }
+      return d;
+    };
+
+    const el = (tag, attrs, parent) => {
+      const n = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+      if (parent) parent.appendChild(n);
+      return n;
+    };
+
+    const polygon = (n, r, step = 1) =>
+      Array.from({ length: n }, (_, i) => {
+        const a = (((i * step) % n) / n) * Math.PI * 2 - Math.PI / 2;
+        return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`;
+      }).join(" ");
+
+    /* დიდი ჯადოსნური წრე: ფენები სხვადასხვა მიმართულებით ტრიალებს */
+    const sigil = el("svg", { viewBox: "-300 -300 600 600", id: "doom-sigil", class: "doom-fx", "aria-hidden": "true" });
+    const ring = (cls) => el("g", { class: cls }, sigil);
+    const circle = (g, r, extra = {}) => el("circle", { r, ...extra }, g);
+    const runeBand = (g, r, count, scale) => {
+      for (let i = 0; i < count; i++) {
+        el("path", { d: rune(), transform: `rotate(${(i * 360) / count}) translate(0 ${-r}) scale(${scale})` }, g);
+      }
+    };
+
+    const outer = ring("doom-spin");
+    circle(outer, 292); circle(outer, 258);
+    runeBand(outer, 275, 40, 1.2);
+
+    const ticks = ring("doom-spin rev");
+    circle(ticks, 240, { "stroke-dasharray": "2 10", "stroke-width": 7 });
+    circle(ticks, 222);
+
+    const star = ring("doom-spin slow");
+    el("polygon", { points: polygon(7, 220, 3) }, star);
+    el("polygon", { points: polygon(7, 150) }, star);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 - Math.PI / 2;
+      circle(star, 17, { cx: Math.cos(a) * 220, cy: Math.sin(a) * 220 });
+    }
+
+    const inner = ring("doom-spin rev fast");
+    circle(inner, 112); circle(inner, 84);
+    runeBand(inner, 98, 18, 0.85);
+
+    const core = ring("doom-spin fast");
+    el("polygon", { points: polygon(3, 82) }, core);
+    el("polygon", { points: polygon(3, 82), transform: "rotate(180)" }, core);
+    circle(core, 28, { class: "doom-core" });
+
+    document.body.appendChild(sigil);
+
+    /* მოტივტივე ნამსხვრევები და რუნები */
+    const field = document.createElement("div");
+    field.id = "doom-field";
+    field.className = "doom-fx";
+    field.setAttribute("aria-hidden", "true");
+    const total = mobile ? 9 : 20;
+    for (let i = 0; i < total; i++) {
+      const item = document.createElement("span");
+      const isRune = i % 2 === 0;
+      item.className = isRune ? "doom-rune" : "doom-shard";
+      // კიდეებთან მეტი, რომ ტექსტი არ დაიფაროს
+      const edge = rand() * 24;
+      item.style.cssText =
+        `left:${i % 4 < 2 ? edge : 74 + edge}%;--s:${Math.round(14 + rand() * 26)}px;` +
+        `--d:${(14 + rand() * 16).toFixed(1)}s;--dl:-${(rand() * 28).toFixed(1)}s;--x:${Math.round(rand() * 120 - 60)}px`;
+      if (isRune) {
+        const svg = el("svg", { viewBox: "-9 -12 18 24" }, item);
+        el("path", { d: rune() }, svg);
+      }
+      field.appendChild(item);
+    }
+    document.body.appendChild(field);
+
+    if (reduce) return;
+
+    /* ენერგიის კვალი მაუსზე და აფეთქება დაჭერისას */
+    const canvas = document.createElement("canvas");
+    canvas.id = "doom-magic";
+    canvas.className = "doom-fx";
+    document.body.appendChild(canvas);
+    const g = canvas.getContext("2d");
+    let sparks = [], waves = [], running = false;
+
+    const size = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+    size();
+    addEventListener("resize", size);
+
+    const add = (x, y, speed, life) => {
+      const a = Math.random() * Math.PI * 2;
+      const v = Math.random() * speed;
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.3, life, max: life });
+    };
+
+    const tick = () => {
+      g.clearRect(0, 0, canvas.width, canvas.height);
+      g.globalCompositeOperation = "lighter";
+
+      sparks = sparks.filter((p) => --p.life > 0);
+      sparks.forEach((p) => {
+        p.x += p.vx; p.y += p.vy; p.vx *= 0.95; p.vy *= 0.95;
+        const k = p.life / p.max;
+        g.strokeStyle = `rgba(125, 255, 190, ${k})`;
+        g.lineWidth = 2.4 * k + 0.4;
+        g.beginPath();
+        g.moveTo(p.x, p.y);
+        g.lineTo(p.x - p.vx * 3, p.y - p.vy * 3 + 1);
+        g.stroke();
+      });
+
+      waves = waves.filter((w) => ++w.t < 34);
+      waves.forEach((w) => {
+        const k = 1 - w.t / 34;
+        const r = 8 + w.t * 3;
+        g.save();
+        g.translate(w.x, w.y);
+        g.rotate(w.t * 0.05);
+        g.strokeStyle = `rgba(61, 255, 160, ${k})`;
+        g.lineWidth = 2;
+        g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.stroke();
+        g.beginPath();
+        for (let i = 0; i <= 6; i++) {
+          const a = (i * 2 / 6) * Math.PI * 2 + (i > 3 ? Math.PI / 3 : 0);
+          g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        g.stroke();
+        g.restore();
+      });
+
+      if (sparks.length || waves.length) requestAnimationFrame(tick);
+      else { running = false; g.clearRect(0, 0, canvas.width, canvas.height); }
+    };
+    const start = () => { if (!running) { running = true; requestAnimationFrame(tick); } };
+
+    addEventListener("pointermove", (e) => {
+      if (isWinter() || e.pointerType !== "mouse" || sparks.length > 160) return;
+      add(e.clientX, e.clientY, 1.4, 28);
+      add(e.clientX, e.clientY, 0.8, 18);
+      start();
+    }, { passive: true });
+
+    addEventListener("pointerdown", (e) => {
+      if (isWinter()) return;
+      for (let i = 0; i < 34; i++) add(e.clientX, e.clientY, 8, 40);
+      waves.push({ x: e.clientX, y: e.clientY, t: 0 });
+      start();
+    }, { passive: true });
+  })();
+
   /* ===== Glitch სათაურები ===== */
   document.querySelectorAll("h1").forEach((h) => {
     h.classList.add("glitch");
