@@ -1506,3 +1506,102 @@ html:not(.winter-mode) .brand-mark::after {
 @media (prefers-reduced-motion: reduce) {
   html:not(.winter-mode) #doom-field { display: none; }
 }
+
+/* =====================================================
+   ალისფერი განზომილება და ფონის გახლეჩა
+   ===================================================== */
+html:not(.winter-mode) #chaos-sigil { display: none; }
+
+html.rift-crimson:not(.winter-mode) body {
+  background-color: #140408 !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' fill='none' stroke='%23ff3355' stroke-linejoin='bevel'%3E%3Cpath stroke-opacity='.3' stroke-width='1.6' d='M0 62L58 80 91 131 152 142 178 205 236 229M58 80L103 61 139 24M91 131L72 190 94 244'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' fill='none' stroke='%23ff3355' stroke-linejoin='bevel'%3E%3Cpath stroke-opacity='.3' stroke-width='1.6' d='M420 351L360 338 322 290 262 284 231 226 180 211M360 338L331 381 336 420M322 290L343 232 320 191'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 85% 60% at 50% -8%, rgba(255, 36, 74, .40), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 4% 42%, rgba(190, 12, 70, .30), transparent 70%),
+    radial-gradient(ellipse 60% 48% at 98% 68%, rgba(255, 70, 40, .20), transparent 70%),
+    linear-gradient(180deg, #1c060d 0%, #2a0812 50%, #120307 100%);
+}
+
+html.rift-crimson:not(.winter-mode) #doom-sigil { display: none; }
+html.rift-crimson:not(.winter-mode) #chaos-sigil {
+  display: block;
+  position: fixed;
+  top: 50%;
+  left: -20vmin;
+  width: 112vmin;
+  height: 112vmin;
+  margin-top: -56vmin;
+  z-index: 1;
+  fill: none;
+  stroke: #ff3b5c;
+  stroke-width: 1.6;
+  opacity: .42;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px #ff1744);
+}
+
+/* ნაპერწკლები, რუნები და ნამსხვრევები წითლდება */
+html.rift-crimson:not(.winter-mode) #fx-rain,
+html.rift-crimson:not(.winter-mode) #doom-field,
+html.rift-crimson:not(.winter-mode) #doom-magic { filter: hue-rotate(205deg) saturate(1.7); }
+
+html.rift-crimson:not(.winter-mode) body::before {
+  background:
+    radial-gradient(ellipse 22% 55% at 22% 100%, rgba(255, 36, 74, .42), transparent 70%),
+    radial-gradient(ellipse 28% 42% at 52% 105%, rgba(200, 10, 90, .34), transparent 70%),
+    radial-gradient(ellipse 20% 62% at 79% 100%, rgba(255, 80, 50, .28), transparent 70%);
+}
+html.rift-crimson:not(.winter-mode) .site-header { background: rgba(30, 6, 13, .84) !important; border-bottom-color: rgba(255, 90, 120, .55) !important; }
+html.rift-crimson:not(.winter-mode) .club-meet-section {
+  background:
+    radial-gradient(ellipse at 50% -5%, rgba(255, 36, 74, .28), transparent 62%),
+    linear-gradient(180deg, rgba(42, 8, 18, .35), rgba(55, 10, 24, .55) 55%, rgba(30, 6, 13, .3));
+}
+html.rift-crimson:not(.winter-mode) .steps article,
+html.rift-crimson:not(.winter-mode) .suggestion-card,
+html.rift-crimson:not(.winter-mode) .cta,
+html.rift-crimson:not(.winter-mode) footer { background: linear-gradient(155deg, rgba(96, 20, 40, .62), rgba(38, 8, 17, .84)); }
+
+/* დაკბილული ნაპრალი */
+html:not(.winter-mode) #doom-rift { position: fixed; inset: 0; z-index: 1; visibility: hidden; }
+html:not(.winter-mode) #doom-rift.open { visibility: visible; }
+#doom-rift i {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #fff 0, #ff6b8a 14%, #c3073f 34%, #3a0212 62%, #050102 100%);
+  clip-path: polygon(50% 0, 50% 14%, 50% 29%, 50% 43%, 50% 58%, 50% 72%, 50% 86%, 50% 100%, 50% 100%, 50% 86%, 50% 72%, 50% 58%, 50% 43%, 50% 29%, 50% 14%, 50% 0);
+}
+#doom-rift.open i { animation: doomTear 1.2s cubic-bezier(.6, 0, .3, 1) both; }
+#doom-rift.open { filter: drop-shadow(0 0 14px #ff2d55) drop-shadow(0 0 4px #7dffc0); }
+
+@keyframes doomTear {
+  0% { opacity: 0; clip-path: polygon(62% 0, 55% 14%, 58% 29%, 49% 43%, 53% 58%, 43% 72%, 47% 86%, 38% 100%, 38% 100%, 47% 86%, 43% 72%, 53% 58%, 49% 43%, 58% 29%, 55% 14%, 62% 0); }
+  15% { opacity: 1; }
+  45%, 55% { opacity: .95; clip-path: polygon(18% 0, 30% 14%, 12% 29%, 24% 43%, 6% 58%, 21% 72%, 9% 86%, 16% 100%, 78% 100%, 92% 86%, 76% 72%, 95% 58%, 79% 43%, 90% 29%, 72% 14%, 84% 0); }
+  100% { opacity: 0; clip-path: polygon(62% 0, 55% 14%, 58% 29%, 49% 43%, 53% 58%, 43% 72%, 47% 86%, 38% 100%, 38% 100%, 47% 86%, 43% 72%, 53% 58%, 49% 43%, 58% 29%, 55% 14%, 62% 0); }
+}
+
+@media (max-width: 700px) {
+  html.rift-crimson:not(.winter-mode) #chaos-sigil { top: 62%; left: -55vmin; width: 125vmin; height: 125vmin; margin-top: -62vmin; opacity: .28; }
+  html.rift-crimson:not(.winter-mode) .site-header { background: #200610 !important; }
+}
+
+/* აქცენტებიც ალისფერდება */
+html.rift-crimson:not(.winter-mode) { --h-green: #ff4d6d; --h-green-soft: #ffc2cd; --h-line: rgba(255, 110, 140, .38); --h-glow: 0 0 10px rgba(255, 77, 109, .6), 0 0 28px rgba(255, 77, 109, .28); }
+html.rift-crimson:not(.winter-mode) .brand,
+html.rift-crimson:not(.winter-mode) .eyebrow { color: #ff7b92 !important; }
+html.rift-crimson:not(.winter-mode) h1 em,
+html.rift-crimson:not(.winter-mode) .club-meet-title span { background-image: linear-gradient(100deg, #ff4d6d, #ffe3e8 48%, #ff3d8b 78%, #ff4d6d); filter: drop-shadow(0 0 18px rgba(255, 45, 85, .55)); }
+html.rift-crimson:not(.winter-mode) .brand-mark { border-color: #ff4d6d !important; color: #ff7b92 !important; background: rgba(255, 77, 109, .12) !important; box-shadow: 0 0 16px rgba(255, 77, 109, .5) !important; animation: none !important; }
+html.rift-crimson:not(.winter-mode) .brand-mark::after { border-color: #ff8fa3; }
+html.rift-crimson:not(.winter-mode) .club-meet-section { --cm-a: #ff4d6d; --cm-b: #ff9db0; }
+html.rift-crimson:not(.winter-mode) .club-meet-eyebrow { color: #ffc2cd; border-color: rgba(255, 110, 140, .45); background: rgba(255, 77, 109, .12); }
+html.rift-crimson:not(.winter-mode) .club-meet-eyebrow i { background: #ff4d6d; box-shadow: 0 0 12px #ff4d6d; animation: none; }
+html.rift-crimson:not(.winter-mode) .button.primary { background: linear-gradient(135deg, #ff8fa3, #ff3b61 50%, #d90d54) !important; border-color: #ffd0d9 !important; color: #fff !important; animation: none; box-shadow: 0 8px 30px rgba(255, 45, 85, .55); }
+
+/* დანარჩენი ღილაკები */
+:where(html.rift-crimson:not(.winter-mode)) button,
+:where(html.rift-crimson:not(.winter-mode)) a.button { background: rgba(255, 77, 109, .16) !important; border-color: rgba(255, 140, 165, .75) !important; color: #ffeef1 !important; }
+html.rift-crimson:not(.winter-mode) .button.primary { background: linear-gradient(135deg, #ff8fa3, #ff3b61 50%, #d90d54) !important; border-color: #ffd0d9 !important; color: #fff !important; }
+html.rift-crimson:not(.winter-mode) .site-header nav a { color: #ffe0e6 !important; }
