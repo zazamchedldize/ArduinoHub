@@ -11935,3 +11935,236 @@ body[data-page="home"] footer > small{
 @media (max-width: 480px){
   body[data-page="home"] .steps{ grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* =====================================================================
+   MOBILE MENU  (ტელეფონის მენიუ: ღილაკი + პანელი)
+   მუშაობს არსებულ nav.open კლასზე, ამიტომ script.js-ის შეცვლა არ სჭირდება.
+   ===================================================================== */
+
+.nav-ico{ display:none; }
+.nav-backdrop{ display:none; }
+
+@media (max-width:820px){
+
+  /* ---------- ღილაკი: ☰ → ✕ ანიმაციით ---------- */
+  .site-header .menu-toggle{
+    display:block;
+    position:relative;
+    flex:none;
+    width:46px;
+    height:46px;
+    padding:0;
+    font-size:0;
+    line-height:0;
+    color:var(--text);
+    border:1px solid var(--line);
+    border-radius:13px;
+    background-color:#ffffff06;
+    background-image:linear-gradient(currentColor,currentColor);
+    background-repeat:no-repeat;
+    background-position:center;
+    background-size:14px 2px;
+    -webkit-tap-highlight-color:transparent;
+    transition:border-color .25s,background-color .25s,color .25s,transform .15s,background-size .25s;
+  }
+
+  .site-header .menu-toggle::before,
+  .site-header .menu-toggle::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:20px;
+    height:2px;
+    margin:-1px 0 0 -10px;
+    border-radius:2px;
+    background:currentColor;
+    transition:transform .32s cubic-bezier(.2,.8,.2,1);
+  }
+
+  .site-header .menu-toggle::before{ transform:translateY(-6px); }
+  .site-header .menu-toggle::after{ transform:translateY(6px); }
+
+  .site-header .menu-toggle:active{ transform:scale(.93); }
+
+  .site-header .menu-toggle:focus-visible{
+    outline:2px solid var(--green);
+    outline-offset:3px;
+  }
+
+  .site-header .menu-toggle[aria-expanded="true"],
+  .site-header .menu-toggle:has(~ nav.open){
+    color:var(--green);
+    border-color:#22d39566;
+    background-color:#22d3950f;
+    background-size:0 2px;
+  }
+
+  .site-header .menu-toggle[aria-expanded="true"]::before,
+  .site-header .menu-toggle:has(~ nav.open)::before{ transform:rotate(45deg); }
+
+  .site-header .menu-toggle[aria-expanded="true"]::after,
+  .site-header .menu-toggle:has(~ nav.open)::after{ transform:rotate(-45deg); }
+
+  /* ---------- ფონის დაბნელება ---------- */
+  .nav-backdrop{
+    display:block;
+    position:fixed;
+    inset:0;
+    z-index:25;
+    background:rgba(3,8,6,.62);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .25s ease,visibility 0s linear .25s;
+  }
+
+  body.menu-open .nav-backdrop{
+    opacity:1;
+    visibility:visible;
+    transition-delay:0s;
+  }
+
+  body.menu-open{ overflow:hidden; }
+
+  /* ---------- პანელი ---------- */
+  .site-header nav{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:6px;
+    position:absolute;
+    top:calc(100% + 10px);
+    left:14px;
+    right:14px;
+    z-index:50;
+    padding:10px;
+    background:#10221d;
+    border:1px solid var(--line);
+    border-radius:18px;
+    box-shadow:0 26px 60px #000a,inset 0 1px #ffffff08;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transform:translateY(-10px) scale(.98);
+    transform-origin:top right;
+    transition:opacity .22s ease,transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s linear .3s;
+  }
+
+  .site-header nav.open{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    transform:none;
+    transition-delay:0s;
+  }
+
+  /* ---------- რიგები ---------- */
+  .site-header nav>a,
+  .site-header nav>button{
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:12px;
+    width:100%;
+    min-height:54px;
+    padding:0 14px 0 10px;
+    border-radius:13px;
+    font-size:15px;
+    font-weight:600;
+    color:var(--text);
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  .site-header nav>a:active,
+  .site-header nav>button:active{ background:#ffffff0d; }
+
+  .site-header nav>a:hover,
+  .site-header nav>a.active{ background:#22d39510; color:var(--text); }
+
+  .site-header nav .nav-ico,
+  .site-header nav>button svg{
+    display:block;
+    flex:none;
+    box-sizing:border-box;
+    width:36px;
+    height:36px;
+    padding:9px;
+    border-radius:10px;
+    background:#ffffff08;
+  }
+
+  .site-header nav>a .nav-ico{ color:var(--green); }
+
+  /* ისარი რიგის ბოლოში */
+  .site-header nav>a:not(.nav-admin)::after,
+  .site-header nav>.nav-meeting::after{
+    content:"";
+    flex:none;
+    width:7px;
+    height:7px;
+    margin-left:auto;
+    border-top:2px solid currentColor;
+    border-right:2px solid currentColor;
+    transform:rotate(45deg);
+    opacity:.4;
+  }
+
+  /* ოქროსფერი "კლუბის შეკრება" — თავისი ფერები შენარჩუნებულია */
+  .site-header nav>.nav-meeting{
+    font:600 15px FiraGO,Inter,sans-serif;
+    padding:0 14px 0 10px;
+    border-radius:13px;
+  }
+
+  .site-header nav>.nav-meeting svg{ background:#d4af3712; }
+
+  /* "შესვლა" — ქვემოთ, ცალკე, მთელ სიგანეზე */
+  .site-header nav>.nav-admin{
+    justify-content:center;
+    gap:8px;
+    margin-top:6px;
+    padding:0 14px;
+    min-height:52px;
+    font-weight:700;
+    background:#22d39510;
+  }
+
+  .site-header nav>.nav-admin svg{
+    width:17px;
+    height:17px;
+    padding:0;
+    background:none;
+  }
+
+  /* რიგები თანმიმდევრულად ჩნდება */
+  .site-header nav.open>*{
+    animation:navItemIn .38s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .site-header nav.open>*:nth-child(1){ animation-delay:.04s; }
+  .site-header nav.open>*:nth-child(2){ animation-delay:.08s; }
+  .site-header nav.open>*:nth-child(3){ animation-delay:.12s; }
+  .site-header nav.open>*:nth-child(4){ animation-delay:.16s; }
+  .site-header nav.open>*:nth-child(5){ animation-delay:.2s; }
+  .site-header nav.open>*:nth-child(6){ animation-delay:.24s; }
+
+  @keyframes navItemIn{
+    from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:none; }
+  }
+}
+
+@media (max-width:600px){
+  .site-header nav{ left:10px; right:10px; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .site-header .menu-toggle,
+  .site-header .menu-toggle::before,
+  .site-header .menu-toggle::after,
+  .site-header nav,
+  .nav-backdrop{ transition-duration:.01ms !important; }
+  .site-header nav.open>*{ animation:none !important; }
+}
