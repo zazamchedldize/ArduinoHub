@@ -1891,10 +1891,12 @@
 
 
       <a href="albums.html">
+        <i data-lucide="images" class="nav-ico"></i>
         ფოტოალბომები
       </a>
 
       <a href="team.html">
+        <i data-lucide="users" class="nav-ico"></i>
         ჩვენი გუნდი
       </a>
 
@@ -1915,6 +1917,53 @@
     </nav>
 
   </header>
+
+  <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
+
+  <script>
+    /* მობილური მენიუ: ფონის დაბნელება, გარეთ დაჭერით / Esc-ით დახურვა, სქროლის დაბლოკვა */
+    (function () {
+      var header = document.querySelector(".site-header")
+      if (!header) return
+      var toggle = header.querySelector(".menu-toggle")
+      var nav = header.querySelector("nav")
+      var back = document.getElementById("nav-backdrop")
+      if (!toggle || !nav) return
+
+      function isOpen() { return nav.classList.contains("open") }
+
+      function sync() {
+        var o = isOpen()
+        document.body.classList.toggle("menu-open", o)
+        toggle.setAttribute("aria-expanded", o ? "true" : "false")
+        toggle.setAttribute("aria-label", o ? "მენიუს დახურვა" : "მენიუს გახსნა")
+      }
+
+      function close() { nav.classList.remove("open"); sync() }
+
+      try { new MutationObserver(sync).observe(nav, { attributes: true, attributeFilter: ["class"] }) } catch (e) {}
+
+      if (back) back.addEventListener("click", close)
+
+      nav.addEventListener("click", function (e) {
+        if (e.target.closest("a, button")) close()
+      })
+
+      document.addEventListener("click", function (e) {
+        if (isOpen() && !nav.contains(e.target) && !toggle.contains(e.target)) close()
+      })
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && isOpen()) { close(); toggle.focus() }
+      })
+
+      window.addEventListener("resize", function () {
+        if (window.innerWidth > 820 && isOpen()) close()
+      })
+
+      sync()
+    })()
+  </script>
 
   
   <!-- ===== / საახალწლო ათვლა ===== -->
