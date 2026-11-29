@@ -212,6 +212,51 @@
 
     if (reduce) return;
 
+    /* ალისფერი განზომილების წრე: ჩანს მხოლოდ ფონის გახლეჩის შემდეგ */
+    const chaos = el("svg", { viewBox: "-300 -300 600 600", id: "chaos-sigil", class: "doom-fx", "aria-hidden": "true" });
+    const layer = (cls) => el("g", { class: cls }, chaos);
+
+    const rim = layer("doom-spin rev");
+    circle(rim, 294); circle(rim, 286); circle(rim, 246);
+    runeBand(rim, 266, 32, 1.35);
+
+    const squares = layer("doom-spin slow");
+    for (let i = 0; i < 3; i++) {
+      el("polygon", { points: polygon(4, 244), transform: `rotate(${i * 30})` }, squares);
+    }
+
+    const web = layer("doom-spin fast");
+    el("polygon", { points: polygon(8, 170, 3) }, web);
+    circle(web, 170); circle(web, 128, { "stroke-dasharray": "18 8 3 8" });
+
+    const heart = layer("doom-spin rev fast");
+    runeBand(heart, 94, 12, 1.2);
+    circle(heart, 66);
+    for (let i = 0; i < 6; i++) {
+      el("ellipse", { rx: 20, ry: 66, transform: `rotate(${i * 30})` }, heart);
+    }
+    document.body.appendChild(chaos);
+
+    /* ფონის გახლეჩა ყოველ 5-10 წამში */
+    const rift = document.createElement("div");
+    rift.id = "doom-rift";
+    rift.className = "doom-fx";
+    rift.setAttribute("aria-hidden", "true");
+    rift.innerHTML = "<i></i>";
+    document.body.appendChild(rift);
+
+    const root = document.documentElement;
+    const nextRift = () => {
+      setTimeout(() => {
+        if (document.hidden || isWinter()) { nextRift(); return; }
+        rift.classList.add("open");
+        // ფერი იცვლება მაშინ, როცა ნაპრალი ყველაზე ფართოა
+        setTimeout(() => root.classList.toggle("rift-crimson"), 550);
+        setTimeout(() => { rift.classList.remove("open"); nextRift(); }, 1200);
+      }, 5000 + Math.random() * 5000);
+    };
+    nextRift();
+
     /* ენერგიის კვალი მაუსზე და აფეთქება დაჭერისას */
     const canvas = document.createElement("canvas");
     canvas.id = "doom-magic";
