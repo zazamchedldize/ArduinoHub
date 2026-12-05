@@ -781,16 +781,16 @@ body.winter-mode #public-attendance-modal .att-title{
 }
 
 /* =========================================================
-   18. საახალწლო სიურპრიზის ხე (nyt-)
+   18. საახალწლო სიურპრიზის ხე + ჯადოსნური წერილი (nyt-)
    ქვედა მარცხენა კუთხე: მარჯვენა კუთხეში AI ჩატი და მუსიკის ღილაკია.
    z-index 170 < AI ჩატი (180), ამიტომ ჩატის ფანჯარას არ გადაეფარება.
    html body .nyt-root .nyt-btn — საკმარისად ძლიერი სელექტორი, რომ
    body.winter-mode button !important წესებმა ღილაკების სტილი არ გადაფაროს.
    ========================================================= */
 .nyt-widget{
-  position:fixed; left:max(10px,env(safe-area-inset-left)); bottom:max(10px,env(safe-area-inset-bottom));
-  z-index:170; display:flex; align-items:flex-end; gap:4px;
-  max-width:calc(100vw - 20px);
+  position:fixed; left:max(8px,env(safe-area-inset-left)); bottom:max(6px,env(safe-area-inset-bottom));
+  z-index:170; display:flex; align-items:flex-end; gap:6px;
+  max-width:calc(100vw - 16px);
   transition:opacity .35s ease,transform .35s ease;
 }
 .nyt-widget.nyt-away{ opacity:0; pointer-events:none; transform:translateY(14px); }
@@ -802,15 +802,21 @@ html body .nyt-root .nyt-btn{
 }
 html body .nyt-root .nyt-btn:focus-visible{ outline:2px solid #f2c14e !important; outline-offset:3px !important; }
 
-/* ხე */
+/* ხე — ახლა გაცილებით დიდია */
 html body .nyt-root .nyt-tree{
-  flex:none; width:clamp(76px,7vw,100px); margin:0; padding:0 !important; line-height:0;
+  position:relative; flex:none; width:clamp(168px,17vw,270px); margin:0; padding:0 !important; line-height:0;
   background:transparent !important; border:0 !important; box-shadow:none !important;
-  border-radius:14px; filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));
+  border-radius:14px; filter:drop-shadow(0 10px 18px rgba(0,0,0,.6));
   transition:transform .25s ease; transform-origin:50% 100%;
 }
 html body .nyt-root .nyt-tree:hover{
-  background:transparent !important; box-shadow:none !important; transform:scale(1.07);
+  background:transparent !important; box-shadow:none !important; transform:scale(1.05);
+}
+/* ხის უკან რბილი ოქროსფერი ნათება */
+html body .nyt-root .nyt-tree::before{
+  content:""; position:absolute; z-index:-1; left:-18%; right:-18%; top:-6%; bottom:-2%; pointer-events:none;
+  background:radial-gradient(ellipse at 50% 55%,rgba(242,193,78,.34),rgba(214,40,57,.14) 48%,transparent 70%);
+  animation:nytAura 4.2s ease-in-out infinite;
 }
 .nyt-tree svg{
   display:block; width:100%; height:auto; overflow:visible;
@@ -820,7 +826,7 @@ html body .nyt-root .nyt-tree:hover{
 /* ბარათი-მინიშნება (წერილივით, ქინძისთავით, ისარი ხისკენ) */
 html body .nyt-root .nyt-note{
   position:relative; flex:none; display:flex; align-items:center; gap:8px; white-space:nowrap;
-  min-height:44px; margin:0 0 clamp(34px,4.2vw,48px); padding:10px 14px 10px 12px;
+  min-height:44px; margin:0 0 clamp(70px,9vw,128px); padding:10px 14px 10px 12px;
   background:linear-gradient(160deg,#fff8dc,#f7e6b0) !important;
   color:#5b3a00 !important; border:0 !important; border-radius:6px 12px 10px 8px;
   font-size:14px; font-weight:700; line-height:1.2; text-shadow:none;
@@ -842,43 +848,176 @@ html body .nyt-root .nyt-note.nyt-gone{ display:none !important; }
   transform:scaleX(-1); animation:nytArrow 1.2s ease-in-out infinite;
 }
 
-/* ფანჯარა */
+/* ---------- ეკრანი: კონვერტი და წერილი ---------- */
 .nyt-backdrop{
+  --ew:min(310px,78vw);              /* კონვერტის სიგანე */
+  --eh:calc(var(--ew) * .6667);      /* კონვერტის სიმაღლე */
+  --lw:min(400px,92vw);              /* წერილის სიგანე */
+  --lh:min(640px,calc(100dvh - 40px));  /* წერილის სიმაღლე */
   position:fixed; inset:0; z-index:99990; display:none; align-items:center; justify-content:center;
-  padding:20px; background:rgba(3,10,6,.78);
-  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  padding:16px; overflow:hidden;
+  background:radial-gradient(ellipse at 50% 45%,rgba(60,14,22,.82),rgba(3,10,6,.94) 72%);
+  backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
 }
-.nyt-backdrop.nyt-show{ display:flex; }
-.nyt-card{
-  position:relative; width:min(430px,100%); max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px);
-  overflow:auto; padding:34px 26px 26px; text-align:center; color:#fbf7ee;
-  font-family:FiraGO,Inter,system-ui,sans-serif;
-  background:radial-gradient(ellipse at 50% 0%,rgba(214,40,57,.2),transparent 58%),linear-gradient(165deg,#0d2518,#07170e);
-  border:1px solid rgba(242,193,78,.55); border-radius:22px;
-  box-shadow:0 0 0 1px rgba(242,193,78,.12),0 0 44px rgba(214,40,57,.22),0 30px 80px rgba(0,0,0,.75);
-  animation:nytRise .3s ease;
+.nyt-backdrop.nyt-show{ display:flex; animation:nytFade .35s ease both; }
+.nyt-backdrop.nyt-leaving{ animation:nytFadeOut .3s ease both; pointer-events:none; }
+
+/* ცენტრალური ნათება: კლაპანის გახსნისას ირთვება */
+.nyt-aura{
+  position:absolute; left:50%; top:50%; width:min(980px,150vw); height:min(980px,150vw);
+  margin:calc(min(980px,150vw) / -2) 0 0 calc(min(980px,150vw) / -2); pointer-events:none; opacity:.28;
+  background:radial-gradient(circle,rgba(255,226,138,.55) 0,rgba(242,193,78,.18) 28%,rgba(214,40,57,.1) 48%,transparent 68%);
+  transition:opacity 1.2s ease;
 }
-.nyt-gift{ display:inline-block; font-size:58px; line-height:1; animation:nytBounce 1.3s ease-in-out infinite; }
-.nyt-title{ margin:14px 0 10px; font-size:22px; font-weight:800; line-height:1.4; color:#fff0b8; text-shadow:0 0 18px rgba(242,193,78,.35); }
-.nyt-text{ margin:0; font-size:15px; line-height:1.8; color:#e6dfcb; }
-.nyt-bar{ width:82%; height:9px; margin:22px auto 6px; border-radius:99px; background:rgba(242,193,78,.16); overflow:hidden; }
-.nyt-bar i{ display:block; width:0; height:100%; border-radius:99px; background:linear-gradient(90deg,#d62839,#f2c14e,#fff0b8); }
-.nyt-run .nyt-bar i{ animation:nytFill 3s ease-out forwards; }
+.nyt-backdrop.nyt-go .nyt-aura{ opacity:1; animation:nytAuraPulse 4s ease-in-out 1.6s infinite; }
+
+/* მტვერი */
+.nyt-dust{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.nyt-dust i{
+  position:absolute; left:var(--x); bottom:-14px; width:var(--s); height:var(--s); border-radius:50%;
+  background:radial-gradient(circle,#fff6cf,#f2c14e 55%,transparent 72%);
+  box-shadow:0 0 10px rgba(242,193,78,.8); opacity:0;
+  animation:nytDust var(--d) linear var(--dl) infinite;
+}
+
+/* აფეთქება */
+.nyt-burst{ position:absolute; left:50%; top:50%; width:0; height:0; pointer-events:none; z-index:20; }
+.nyt-bs{
+  position:absolute; left:0; top:0; width:var(--bs); height:var(--bs); margin:calc(var(--bs) / -2) 0 0 calc(var(--bs) / -2);
+  border-radius:50%; background:radial-gradient(circle,#fffbe6,#ffd966 55%,rgba(242,193,78,0) 72%);
+  box-shadow:0 0 12px rgba(255,217,102,.9); opacity:0;
+}
+.nyt-bs.st{ border-radius:0; background:#fff3c4; clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); box-shadow:none; filter:drop-shadow(0 0 5px #ffd966); }
+.nyt-backdrop.nyt-go .nyt-bs{ animation:nytBurst var(--bd) cubic-bezier(.1,.7,.3,1) .35s both; }
+
+/* სცენა */
+.nyt-stage{
+  position:relative; z-index:5; width:var(--lw); height:var(--lh);
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* კონვერტი */
+.nyt-env{
+  position:absolute; left:50%; top:50%; width:var(--ew); height:var(--eh);
+  margin:calc(var(--eh) / -2) 0 0 calc(var(--ew) / -2);
+  filter:drop-shadow(0 22px 34px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(214,40,57,.3));
+  animation:nytEnvIn .8s cubic-bezier(.2,1.2,.35,1) both, nytEnvFloat 4.2s ease-in-out .9s infinite;
+}
+.nyt-env > *{ position:absolute; }
+.nyt-env-back,.nyt-env-front{ left:0; top:0; width:100%; height:100%; }
+.nyt-env-back{ z-index:0; }
+.nyt-env-front{ z-index:3; }
+.nyt-env svg,.nyt-flap svg{ display:block; width:100%; height:100%; }
+
+/* კლაპანი (ზედა მხარე, ბრუნავს X ღერძზე) */
+.nyt-flap{
+  left:0; top:0; width:100%; height:60%; z-index:5; transform-origin:50% 0;
+  transform:perspective(900px) rotateX(0deg);
+}
+.nyt-flap-face{ position:absolute; inset:0; }
+.nyt-flap-in{ visibility:hidden; }
+.nyt-stage.nyt-opening .nyt-flap{ animation:nytFlap .85s cubic-bezier(.45,.05,.3,1) .4s both; }
+.nyt-stage.nyt-opening .nyt-flap-out{ animation:nytFlapOut .85s steps(1,end) .4s both; }
+.nyt-stage.nyt-opening .nyt-flap-in{ animation:nytFlapIn .85s steps(1,end) .4s both; }
+
+/* ბეჭედი */
+.nyt-seal{
+  left:50%; top:60%; z-index:7; width:calc(var(--ew) * .21); height:calc(var(--ew) * .21);
+  margin:calc(var(--ew) * -.105) 0 0 calc(var(--ew) * -.105);
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.55)); animation:nytSealBeat 2.2s ease-in-out infinite;
+}
+.nyt-seal svg{ width:100%; height:100%; }
+.nyt-stage.nyt-opening .nyt-seal{ animation:nytSealBreak .55s ease-out both; }
+
+/* ბეჭდის გარშემო მბჟუტავი რგოლი — ეუბნება, სად უნდა დააჭირო */
+.nyt-ring{
+  left:50%; top:60%; z-index:6; width:calc(var(--ew) * .21); height:calc(var(--ew) * .21);
+  margin:calc(var(--ew) * -.105) 0 0 calc(var(--ew) * -.105); border-radius:50%;
+  border:2px solid rgba(255,226,138,.9); pointer-events:none; animation:nytRing 2s ease-out infinite;
+}
+.nyt-stage.nyt-opening .nyt-ring{ display:none; }
+
+/* დაჭერის ზონა: მთელი კონვერტი */
+html body .nyt-root .nyt-open{
+  left:-8px; top:-8px; right:-8px; bottom:-8px; width:auto; height:auto; z-index:9; padding:0 !important; margin:0;
+  background:transparent !important; border:0 !important; border-radius:14px; box-shadow:none !important;
+}
+html body .nyt-root .nyt-open:hover{ background:transparent !important; box-shadow:none !important; }
+.nyt-stage.nyt-opening .nyt-open{ display:none; }
+
+.nyt-hint{
+  position:absolute; left:0; right:0; top:calc(50% + var(--eh) / 2 + 30px); text-align:center; z-index:2;
+  font:700 15px/1.4 FiraGO,Inter,system-ui,sans-serif; color:#ffe9a8; letter-spacing:.3px;
+  text-shadow:0 0 16px rgba(242,193,78,.7),0 2px 6px rgba(0,0,0,.6); animation:nytHint 2s ease-in-out infinite;
+}
+.nyt-stage.nyt-opening .nyt-hint{ animation:nytHintOut .4s ease forwards; }
+
+/* კონვერტი ეშვება და ქრება, როცა წერილი იზრდება */
+.nyt-stage.nyt-opening .nyt-env{ animation:nytEnvOut .9s cubic-bezier(.5,0,.3,1) 2.1s both; }
+
+/* წერილი */
+.nyt-letter{
+  position:absolute; left:50%; top:50%; z-index:2;
+  width:var(--lw); height:var(--lh); margin:calc(var(--lh) / -2) 0 0 calc(var(--lw) / -2);
+  clip-path:inset(100% 0 0 0);       /* ჯერ დამალულია კონვერტში */
+  transform:translateY(calc(var(--eh) * .3 - var(--lh) * .29)) scale(.58); transform-origin:50% 50%;
+}
+.nyt-stage.nyt-opening .nyt-letter{ animation:nytLetter 2.1s cubic-bezier(.4,.1,.2,1) 1s both; }
+.nyt-letter::before{                 /* ნათება წერილის უკან */
+  content:""; position:absolute; inset:-30px; z-index:-1; border-radius:40px; opacity:0;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,226,138,.5),transparent 68%); filter:blur(14px);
+}
+.nyt-stage.nyt-opened .nyt-letter::before{ opacity:1; transition:opacity 1.4s ease; }
+
+.nyt-paper{
+  position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+  padding:clamp(22px,4vh,34px) clamp(22px,6vw,38px) 22px; text-align:center;
+  font-family:FiraGO,Inter,system-ui,sans-serif; color:#4a2c14;
+  border-radius:14px 14px 18px 18px;
+  background:
+    linear-gradient(rgba(255,250,236,.0),rgba(255,250,236,.0)),
+    repeating-linear-gradient(180deg,transparent 0 27px,rgba(140,98,40,.09) 27px 28px),
+    radial-gradient(ellipse at 50% 0,#fffdf3,transparent 70%),
+    linear-gradient(170deg,#fff8e4,#f7ead0 55%,#ecd8ab);
+  box-shadow:inset 0 0 0 1px rgba(184,134,11,.5),inset 0 0 0 7px #f9efd5,inset 0 0 0 8px rgba(184,134,11,.4),
+    0 24px 60px rgba(0,0,0,.6),0 0 40px rgba(242,193,78,.35);
+  scrollbar-width:thin; scrollbar-color:rgba(184,134,11,.55) transparent;
+}
+.nyt-corner{ position:absolute; font-size:13px; line-height:1; color:#b8821b; opacity:.85; pointer-events:none; }
+.nyt-corner.c1{ left:15px; top:14px; } .nyt-corner.c2{ right:15px; top:14px; }
+.nyt-corner.c3{ left:15px; bottom:14px; } .nyt-corner.c4{ right:15px; bottom:14px; }
+
+.nyt-emblem{ font-size:clamp(34px,6vh,44px); line-height:1; filter:drop-shadow(0 4px 8px rgba(214,40,57,.35)); animation:nytBounce 2.4s ease-in-out infinite; }
+.nyt-title{
+  margin:10px 0 8px; font-size:clamp(19px,5.2vw,24px); font-weight:800; line-height:1.4; color:#a91d2c;
+  text-shadow:0 1px 0 rgba(255,255,255,.7),0 0 18px rgba(242,193,78,.45);
+}
+.nyt-rule{ display:flex; align-items:center; justify-content:center; gap:10px; margin:2px auto 14px; width:72%; color:#b8821b; font-size:14px; }
+.nyt-rule i{ flex:1; height:1px; background:linear-gradient(90deg,transparent,rgba(184,134,11,.8)); }
+.nyt-rule i:last-child{ background:linear-gradient(270deg,transparent,rgba(184,134,11,.8)); }
+.nyt-paper p{ margin:0 0 9px; font-size:clamp(13.5px,3.8vw,15.5px); line-height:1.7; color:#4a2c14; }
+.nyt-paper .nyt-hi{ font-weight:800; font-size:clamp(15px,4vw,17px); color:#7d1320; text-align:left; }
+.nyt-sign{ margin-top:14px !important; color:#6b4423 !important; }
+.nyt-sign span{ display:block; margin-top:2px; font-weight:800; color:#a91d2c; }
+
+/* ტექსტი სტრიქონ-სტრიქონ ჩნდება (მელნის გამოჩენის ეფექტი) */
+.nyt-line{ opacity:0; }
+.nyt-stage.nyt-opening .nyt-line{ animation:nytInk .85s ease-out calc(2.6s + var(--i) * .22s) both; }
 
 html body .nyt-root .nyt-ok{
-  min-height:46px; margin-top:18px; padding:0 24px; border-radius:14px;
+  min-height:46px; margin-top:8px; padding:0 24px; border-radius:14px;
   font-size:15px; font-weight:700; text-shadow:none;
   background:linear-gradient(135deg,#e63946,#a91d2c) !important;
   border:1px solid rgba(255,138,148,.75) !important; color:#fff !important;
-  box-shadow:0 7px 24px rgba(214,40,57,.45) !important;
+  box-shadow:0 7px 22px rgba(214,40,57,.45) !important;
 }
 html body .nyt-root .nyt-ok:hover{
   background:linear-gradient(135deg,#ff5d6c,#c42436) !important; color:#fff !important;
-  box-shadow:0 10px 30px rgba(255,93,108,.55),0 0 22px rgba(242,193,78,.3) !important;
+  box-shadow:0 10px 28px rgba(255,93,108,.55),0 0 22px rgba(242,193,78,.4) !important;
 }
 html body .nyt-root .nyt-close{
-  position:absolute; top:10px; right:10px; width:44px; height:44px; padding:0; border-radius:12px;
-  font-size:24px; line-height:1; text-shadow:none;
+  position:absolute; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); z-index:30;
+  width:44px; height:44px; padding:0; border-radius:12px; font-size:24px; line-height:1; text-shadow:none;
   background:rgba(242,193,78,.08) !important; border:1px solid rgba(242,193,78,.5) !important;
   color:#ffe6a6 !important; box-shadow:none !important;
 }
@@ -886,26 +1025,63 @@ html body .nyt-root .nyt-close:hover{
   background:rgba(242,193,78,.92) !important; color:#1b0d08 !important; box-shadow:0 0 18px rgba(242,193,78,.45) !important;
 }
 
+/* ---------- ანიმაციები ---------- */
 @keyframes nytSway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+@keyframes nytAura{0%,100%{opacity:.7;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
 @keyframes nytNudge{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-3px)}}
 @keyframes nytArrow{0%,100%{transform:scaleX(-1) translateX(0)}50%{transform:scaleX(-1) translateX(7px)}}
-@keyframes nytRise{from{opacity:0;transform:translateY(14px) scale(.97)}}
-@keyframes nytBounce{50%{transform:translateY(-8px) rotate(-6deg)}}
-@keyframes nytFill{to{width:72%}}
+@keyframes nytBounce{50%{transform:translateY(-6px) rotate(-5deg)}}
+@keyframes nytFade{from{opacity:0}}
+@keyframes nytFadeOut{to{opacity:0}}
+@keyframes nytAuraPulse{0%,100%{opacity:.85}50%{opacity:1}}
+@keyframes nytDust{0%{opacity:0;transform:translate(0,0)}12%{opacity:.85}85%{opacity:.6}100%{opacity:0;transform:translate(var(--dx),-108vh)}}
+@keyframes nytBurst{0%{opacity:0;transform:translate(0,0) scale(.3)}12%{opacity:1}100%{opacity:0;transform:translate(var(--bx),var(--by)) scale(1)}}
+@keyframes nytEnvIn{from{opacity:0;transform:translateY(-70px) scale(.5) rotate(-14deg)}}
+@keyframes nytEnvFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
+@keyframes nytEnvOut{to{opacity:0;transform:translateY(46vh) scale(.82) rotate(4deg)}}
+@keyframes nytFlap{
+  from{transform:perspective(900px) rotateX(0deg);z-index:5}
+  49.9%{z-index:5}
+  50%{z-index:1}
+  to{transform:perspective(900px) rotateX(-180deg);z-index:1}
+}
+@keyframes nytFlapOut{from{visibility:visible}50%{visibility:hidden}to{visibility:hidden}}
+@keyframes nytFlapIn{from{visibility:hidden}50%{visibility:visible}to{visibility:visible}}
+@keyframes nytSealBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes nytSealBreak{
+  0%{transform:scale(1) rotate(0);opacity:1}
+  18%{transform:scale(1.14) rotate(-8deg);opacity:1}
+  36%{transform:scale(.96) rotate(7deg);opacity:1}
+  100%{transform:scale(2.1) rotate(18deg);opacity:0}
+}
+@keyframes nytRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+@keyframes nytHint{0%,100%{opacity:.65;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+@keyframes nytHintOut{to{opacity:0;transform:translateY(10px)}}
+@keyframes nytLetter{
+  0%{clip-path:inset(100% 0 0 0);z-index:2;
+     transform:translateY(calc(var(--eh) * .3 - var(--lh) * .29)) scale(.58)}
+  46%{clip-path:inset(0 0 0 0);z-index:2;
+     transform:translateY(calc(var(--eh) * .3 - var(--lh) * .29)) scale(.58)}
+  47%{clip-path:inset(0 0 0 0);z-index:8}
+  100%{clip-path:inset(-60px -60px -60px -60px);z-index:8;transform:translateY(0) scale(1)}
+}
+@keyframes nytInk{from{opacity:0;transform:translateY(8px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
 
 @media (max-width:700px){
-  .nyt-widget{ gap:2px; }
-  html body .nyt-root .nyt-tree{ width:76px; }
-  html body .nyt-root .nyt-note{ margin-bottom:30px; padding:8px 11px 8px 9px; font-size:12.5px; }
+  .nyt-widget{ gap:2px; left:max(4px,env(safe-area-inset-left)); }
+  html body .nyt-root .nyt-tree{ width:clamp(132px,38vw,170px); }
+  html body .nyt-root .nyt-note{ margin-bottom:70px; padding:8px 11px 8px 9px; font-size:12.5px; }
   .nyt-arrow{ font-size:17px; }
-  .nyt-backdrop{ padding:12px; }
-  .nyt-card{ padding:32px 20px 22px; border-radius:20px; }
-  .nyt-gift{ font-size:50px; }
-  .nyt-title{ font-size:20px; }
-  .nyt-text{ font-size:14px; }
+  .nyt-backdrop{ padding:10px; }
+  .nyt-hint{ font-size:14px; }
 }
 @media (prefers-reduced-motion:reduce){
-  .nyt-tree svg,html body .nyt-root .nyt-note,.nyt-arrow,.nyt-gift,.nyt-card,.nyt-run .nyt-bar i{ animation:none !important; }
-  .nyt-run .nyt-bar i{ width:72%; }
+  .nyt-tree svg,.nyt-tree::before,html body .nyt-root .nyt-note,.nyt-arrow,.nyt-emblem,.nyt-env,.nyt-seal,.nyt-ring,.nyt-hint,.nyt-dust i,.nyt-backdrop.nyt-show,.nyt-aura{ animation:none !important; }
   .nyt-widget{ transition:none; }
+  .nyt-dust{ display:none; }
 }
+/* რეჟიმი „ანიმაციის გარეშე“: წერილი მაშინვე ღიაა */
+.nyt-stage.nyt-instant .nyt-env,.nyt-stage.nyt-instant .nyt-hint{ display:none !important; }
+.nyt-stage.nyt-instant .nyt-letter{ animation:none !important; clip-path:none; transform:none; z-index:8; }
+.nyt-stage.nyt-instant .nyt-line{ animation:none !important; opacity:1; }
+.nyt-stage.nyt-instant .nyt-letter::before{ opacity:1; }
