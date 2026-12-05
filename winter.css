@@ -1025,6 +1025,23 @@ html body .nyt-root .nyt-close:hover{
   background:rgba(242,193,78,.92) !important; color:#1b0d08 !important; box-shadow:0 0 18px rgba(242,193,78,.45) !important;
 }
 
+/* მინიშნება ხეზე: „დამაჭირე!“ */
+.nyt-tap{
+  position:absolute; left:50%; top:-4px; z-index:2; transform:translateX(-50%); white-space:nowrap;
+  padding:7px 13px; border-radius:999px; font:800 13.5px/1.2 FiraGO,Inter,system-ui,sans-serif;
+  color:#4a2c00; background:linear-gradient(160deg,#fff3c4,#ffd966); pointer-events:none;
+  box-shadow:0 6px 16px rgba(0,0,0,.5),0 0 18px rgba(242,193,78,.7);
+  animation:nytTap 1.4s ease-in-out infinite;
+}
+.nyt-tap::after{
+  content:""; position:absolute; left:50%; bottom:-6px; width:12px; height:12px; margin-left:-6px;
+  background:#ffd966; transform:rotate(45deg); border-radius:0 0 3px 0;
+}
+.nyt-tap.nyt-gone{ display:none; }
+@keyframes nytTap{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-9px)}}
+@media (max-width:700px){ .nyt-tap{ font-size:12.5px; padding:6px 11px; } }
+@media (prefers-reduced-motion:reduce){ .nyt-tap{ animation:none !important; } }
+
 /* ---------- ანიმაციები ---------- */
 @keyframes nytSway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
 @keyframes nytAura{0%,100%{opacity:.7;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
