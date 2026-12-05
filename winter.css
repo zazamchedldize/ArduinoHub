@@ -779,3 +779,133 @@ body.winter-mode #public-attendance-modal .att-title{
   .winter-star-flare{ opacity:0; }
   #winter-glow{ opacity:.8; }
 }
+
+/* =========================================================
+   18. საახალწლო სიურპრიზის ხე (nyt-)
+   ქვედა მარცხენა კუთხე: მარჯვენა კუთხეში AI ჩატი და მუსიკის ღილაკია.
+   z-index 170 < AI ჩატი (180), ამიტომ ჩატის ფანჯარას არ გადაეფარება.
+   html body .nyt-root .nyt-btn — საკმარისად ძლიერი სელექტორი, რომ
+   body.winter-mode button !important წესებმა ღილაკების სტილი არ გადაფაროს.
+   ========================================================= */
+.nyt-widget{
+  position:fixed; left:max(10px,env(safe-area-inset-left)); bottom:max(10px,env(safe-area-inset-bottom));
+  z-index:170; display:flex; align-items:flex-end; gap:4px;
+  max-width:calc(100vw - 20px);
+  transition:opacity .35s ease,transform .35s ease;
+}
+.nyt-widget.nyt-away{ opacity:0; pointer-events:none; transform:translateY(14px); }
+
+html body .nyt-root .nyt-btn{
+  -webkit-appearance:none; appearance:none; cursor:pointer;
+  font-family:FiraGO,Inter,system-ui,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+html body .nyt-root .nyt-btn:focus-visible{ outline:2px solid #f2c14e !important; outline-offset:3px !important; }
+
+/* ხე */
+html body .nyt-root .nyt-tree{
+  flex:none; width:clamp(76px,7vw,100px); margin:0; padding:0 !important; line-height:0;
+  background:transparent !important; border:0 !important; box-shadow:none !important;
+  border-radius:14px; filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));
+  transition:transform .25s ease; transform-origin:50% 100%;
+}
+html body .nyt-root .nyt-tree:hover{
+  background:transparent !important; box-shadow:none !important; transform:scale(1.07);
+}
+.nyt-tree svg{
+  display:block; width:100%; height:auto; overflow:visible;
+  transform-origin:50% 100%; animation:nytSway 5.5s ease-in-out infinite;
+}
+
+/* ბარათი-მინიშნება (წერილივით, ქინძისთავით, ისარი ხისკენ) */
+html body .nyt-root .nyt-note{
+  position:relative; flex:none; display:flex; align-items:center; gap:8px; white-space:nowrap;
+  min-height:44px; margin:0 0 clamp(34px,4.2vw,48px); padding:10px 14px 10px 12px;
+  background:linear-gradient(160deg,#fff8dc,#f7e6b0) !important;
+  color:#5b3a00 !important; border:0 !important; border-radius:6px 12px 10px 8px;
+  font-size:14px; font-weight:700; line-height:1.2; text-shadow:none;
+  box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 0 1px rgba(184,134,11,.35) !important;
+  transform:rotate(3deg); animation:nytNudge 2.6s ease-in-out infinite;
+}
+html body .nyt-root .nyt-note:hover{
+  background:linear-gradient(160deg,#fffbe8,#ffeeb8) !important; color:#3b2400 !important;
+  box-shadow:0 12px 26px rgba(0,0,0,.55),0 0 18px rgba(242,193,78,.5) !important;
+}
+html body .nyt-root .nyt-note.nyt-gone{ display:none !important; }
+.nyt-pin{
+  position:absolute; top:-6px; left:50%; width:12px; height:12px; margin-left:-6px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ff9aa4,#d62839 60%,#8f1422);
+  box-shadow:0 2px 3px rgba(0,0,0,.45);
+}
+.nyt-arrow{
+  display:inline-block; font-size:20px; line-height:1; color:#d62839;
+  transform:scaleX(-1); animation:nytArrow 1.2s ease-in-out infinite;
+}
+
+/* ფანჯარა */
+.nyt-backdrop{
+  position:fixed; inset:0; z-index:99990; display:none; align-items:center; justify-content:center;
+  padding:20px; background:rgba(3,10,6,.78);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+}
+.nyt-backdrop.nyt-show{ display:flex; }
+.nyt-card{
+  position:relative; width:min(430px,100%); max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px);
+  overflow:auto; padding:34px 26px 26px; text-align:center; color:#fbf7ee;
+  font-family:FiraGO,Inter,system-ui,sans-serif;
+  background:radial-gradient(ellipse at 50% 0%,rgba(214,40,57,.2),transparent 58%),linear-gradient(165deg,#0d2518,#07170e);
+  border:1px solid rgba(242,193,78,.55); border-radius:22px;
+  box-shadow:0 0 0 1px rgba(242,193,78,.12),0 0 44px rgba(214,40,57,.22),0 30px 80px rgba(0,0,0,.75);
+  animation:nytRise .3s ease;
+}
+.nyt-gift{ display:inline-block; font-size:58px; line-height:1; animation:nytBounce 1.3s ease-in-out infinite; }
+.nyt-title{ margin:14px 0 10px; font-size:22px; font-weight:800; line-height:1.4; color:#fff0b8; text-shadow:0 0 18px rgba(242,193,78,.35); }
+.nyt-text{ margin:0; font-size:15px; line-height:1.8; color:#e6dfcb; }
+.nyt-bar{ width:82%; height:9px; margin:22px auto 6px; border-radius:99px; background:rgba(242,193,78,.16); overflow:hidden; }
+.nyt-bar i{ display:block; width:0; height:100%; border-radius:99px; background:linear-gradient(90deg,#d62839,#f2c14e,#fff0b8); }
+.nyt-run .nyt-bar i{ animation:nytFill 3s ease-out forwards; }
+
+html body .nyt-root .nyt-ok{
+  min-height:46px; margin-top:18px; padding:0 24px; border-radius:14px;
+  font-size:15px; font-weight:700; text-shadow:none;
+  background:linear-gradient(135deg,#e63946,#a91d2c) !important;
+  border:1px solid rgba(255,138,148,.75) !important; color:#fff !important;
+  box-shadow:0 7px 24px rgba(214,40,57,.45) !important;
+}
+html body .nyt-root .nyt-ok:hover{
+  background:linear-gradient(135deg,#ff5d6c,#c42436) !important; color:#fff !important;
+  box-shadow:0 10px 30px rgba(255,93,108,.55),0 0 22px rgba(242,193,78,.3) !important;
+}
+html body .nyt-root .nyt-close{
+  position:absolute; top:10px; right:10px; width:44px; height:44px; padding:0; border-radius:12px;
+  font-size:24px; line-height:1; text-shadow:none;
+  background:rgba(242,193,78,.08) !important; border:1px solid rgba(242,193,78,.5) !important;
+  color:#ffe6a6 !important; box-shadow:none !important;
+}
+html body .nyt-root .nyt-close:hover{
+  background:rgba(242,193,78,.92) !important; color:#1b0d08 !important; box-shadow:0 0 18px rgba(242,193,78,.45) !important;
+}
+
+@keyframes nytSway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+@keyframes nytNudge{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-3px)}}
+@keyframes nytArrow{0%,100%{transform:scaleX(-1) translateX(0)}50%{transform:scaleX(-1) translateX(7px)}}
+@keyframes nytRise{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes nytBounce{50%{transform:translateY(-8px) rotate(-6deg)}}
+@keyframes nytFill{to{width:72%}}
+
+@media (max-width:700px){
+  .nyt-widget{ gap:2px; }
+  html body .nyt-root .nyt-tree{ width:76px; }
+  html body .nyt-root .nyt-note{ margin-bottom:30px; padding:8px 11px 8px 9px; font-size:12.5px; }
+  .nyt-arrow{ font-size:17px; }
+  .nyt-backdrop{ padding:12px; }
+  .nyt-card{ padding:32px 20px 22px; border-radius:20px; }
+  .nyt-gift{ font-size:50px; }
+  .nyt-title{ font-size:20px; }
+  .nyt-text{ font-size:14px; }
+}
+@media (prefers-reduced-motion:reduce){
+  .nyt-tree svg,html body .nyt-root .nyt-note,.nyt-arrow,.nyt-gift,.nyt-card,.nyt-run .nyt-bar i{ animation:none !important; }
+  .nyt-run .nyt-bar i{ width:72%; }
+  .nyt-widget{ transition:none; }
+}
