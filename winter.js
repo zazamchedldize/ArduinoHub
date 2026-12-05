@@ -1124,7 +1124,7 @@
               <p class="nyt-hi nyt-line" style="--i:3">ძვირფასო მეგობარო,</p>
               <p class="nyt-line" style="--i:4">თქვენთვის პატარა საჩუქარი მოვიფიქრეთ. დიდი არაფერია, მაგრამ გულით გავაკეთეთ. 🎁</p>
               <p class="nyt-line" style="--i:5">რა არის, ჯერ საიდუმლოა. ცოტაც მოითმინეთ და ახალ წელს გაგიმხელთ. ✨</p>
-              <p class="nyt-line" style="--i:6">სანამ ის დღე მოვა, ნაძვის ხეზე შუქი ანთებული გვექნება, თქვენც ჩვენთან ერთად დაელოდეთ.</p>
+              <p class="nyt-line" style="--i:6">ეს საჩუქარი ძალიან იმოქმედებს თქვენს ?????? და??????-ზე</p>
               <p class="nyt-sign nyt-line" style="--i:7">სითბოთი,<span>ArduinoHub-ის ადმინისტრაცია 💙</span></p>
               <button type="button" class="nyt-btn nyt-ok nyt-line" style="--i:8" id="nyt-ok">კარგი, დაგელოდებით 💙</button>
             </div>
