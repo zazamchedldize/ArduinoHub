@@ -1121,12 +1121,12 @@
               <div class="nyt-emblem nyt-line" style="--i:0" aria-hidden="true">🎄</div>
               <h3 class="nyt-title nyt-line" style="--i:1" id="nyt-title">ადმინისტრაცია პატარა სიურპრიზს ამზადებს!</h3>
               <div class="nyt-rule nyt-line" style="--i:2" aria-hidden="true"><i></i><b>❄</b><i></i></div>
-              <p class="nyt-hi nyt-line" style="--i:3">ძვირფასო მეგობარო,</p>
-              <p class="nyt-line" style="--i:4">თქვენთვის პატარა საჩუქარი მოვიფიქრეთ. დიდი არაფერია, მაგრამ გულით გავაკეთეთ. 🎁</p>
-              <p class="nyt-line" style="--i:5">რა არის, ჯერ საიდუმლოა. ცოტაც მოითმინეთ და ახალ წელს გაგიმხელთ. ✨</p>
-              <p class="nyt-line" style="--i:6">სანამ ის დღე მოვა, ნაძვის ხეზე შუქი ანთებული გვექნება, თქვენც ჩვენთან ერთად დაელოდეთ.</p>
+              <p class="nyt-hi nyt-line" style="--i:3">ძვირფასო კლუბის წევრებო,</p>
+              <p class="nyt-line" style="--i:4">თქვენთვის პატარა საჩუქარი მოვიფიქრე. დიდი არაფერია, მაგრამ იმედი მაქვს გაგიხარდებათ. 🎁</p>
+              <p class="nyt-line" style="--i:5">რა არის? ჯერ საიდუმლოა. ცოტაც მოითმინეთ და ახალ წელს გაგიმხელთ. ✨</p>
+              <p class="nyt-line" style="--i:6">ეს საჩუქარი ძალიან იმოქმედებს თქვენს *&^$*# და#^%&#*-ზე</p>
               <p class="nyt-sign nyt-line" style="--i:7">სითბოთი,<span>ArduinoHub-ის ადმინისტრაცია 💙</span></p>
-              <button type="button" class="nyt-btn nyt-ok nyt-line" style="--i:8" id="nyt-ok">კარგი, დაგელოდებით 💙</button>
+              <button type="button" class="nyt-btn nyt-ok nyt-line" style="--i:8" id="nyt-ok">მოუთმენლად ველი💙</button>
             </div>
           </article>
         </div>
@@ -1965,367 +1965,6 @@
     }
   }
 
-  /* ---------- სემესტრის შეჯამების წერილი (/start, /statscancel) ----------
-     ადმინი ჩატში წერს /start → site_modes-ში ჩნდება ჩანაწერი id='stats_letter'.
-     ყველა ანგარიშით შესულ მომხმარებელს (ახლა ონლაინ მყოფსაც Realtime-ით და მოგვიანებით შემოსულსაც)
-     ერთხელ ამოუვარდება წერილი მისი პირადი სტატისტიკით. /statscancel აჩერებს ჩვენებას.
-     სტატისტიკა იგივე წესებით ითვლება, რაც stats.js-ში ("ჩემი ანგარიში"). */
-
-  const STATS_MODE_ID = 'stats_letter'
-  const STATS_START = '2026-11-21T00:00:00+04:00'   // იგივე, რაც stats.js-ში (ვიქტორინა და პროექტები)
-  const LETTER_SEEN_PREFIX = 'arduinohub_stats_letter_seen:'
-
-  let letterFlag = { enabled: false, stamp: '' }
-  let letterBusy = false
-  let letterUi = null
-
-  const escHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[ch])
-
-  const readSeen = key => { try { return localStorage.getItem(key) === '1' } catch { return false } }
-  const writeSeen = key => { try { localStorage.setItem(key, '1') } catch {} }
-
-  function userDisplayName(user) {
-    const m = user.user_metadata || {}
-    const full = m.full_name || m.name || m.display_name || [m.first_name, m.last_name].filter(Boolean).join(' ')
-    return full || user.email?.split('@')[0] || 'მეგობარო'
-  }
-
-  // ერთი წყაროს შეცდომა სხვებს არ აფუჭებს; თუ ყველა ჩავარდა — წერილს არ ვაჩვენებთ
-  async function loadLetterData(db, uid) {
-    const attendance = async () => {
-      const link = await db.from('club_member_links').select('member_id').eq('user_id', uid).maybeSingle()
-      if (link.error) throw link.error
-      if (!link.data) return null                       // ანგარიში წევრს არ არის მიბმული
-      const [meet, mine] = await Promise.all([
-        db.from('club_attendance').select('id').eq('counted', true),
-        db.from('club_attendance_members').select('attendance_id').eq('member_id', link.data.member_id)
-      ])
-      if (meet.error) throw meet.error
-      if (mine.error) throw mine.error
-      const ids = new Set((mine.data || []).map(r => r.attendance_id))
-      const total = (meet.data || []).length
-      const attended = (meet.data || []).filter(m => ids.has(m.id)).length
-      return { total, attended, percent: total ? Math.round((attended / total) * 100) : null }
-    }
-
-    const quiz = async () => {
-      const parts = await db.from('quiz_participants')
-        .select('id,room_id,score,joined_at').eq('user_id', uid).gte('joined_at', STATS_START)
-      if (parts.error) throw parts.error
-      const rows = parts.data || []
-      if (!rows.length) return { count: 0, avg: null, best: null }
-
-      const [rooms, answers] = await Promise.all([
-        db.from('quiz_rooms').select('id,question_count,status,finished_at').in('id', [...new Set(rows.map(p => p.room_id))]),
-        db.from('quiz_answers').select('participant_id,is_correct').in('participant_id', rows.map(p => p.id))
-      ])
-      if (rooms.error) throw rooms.error
-
-      const roomMap = new Map((rooms.data || []).map(r => [r.id, r]))
-      const ans = answers.error ? [] : (answers.data || [])
-      const available = !answers.error && !(ans.length === 0 && rows.some(p => Number(p.score) > 0))
-      const byPart = new Map()
-      for (const a of ans) {
-        const s = byPart.get(a.participant_id) || { answered: 0, correct: 0 }
-        s.answered++
-        if (a.is_correct) s.correct++
-        byPart.set(a.participant_id, s)
-      }
-
-      const percents = []
-      for (const p of rows) {
-        const room = roomMap.get(p.room_id) || {}
-        const s = byPart.get(p.id) || { answered: 0, correct: 0 }
-        const finished = !!room.finished_at || room.status === 'finished'
-        const total = Math.max(Number(room.question_count) || 0, s.answered)
-        if (available && finished && total > 0) percents.push(Math.round((s.correct / total) * 100))
-      }
-      return {
-        count: rows.length,
-        avg: percents.length ? Math.round(percents.reduce((a, b) => a + b, 0) / percents.length) : null,
-        best: percents.length ? Math.max(...percents) : null
-      }
-    }
-
-    const projects = async () => {
-      const { data, error } = await db.from('projects')
-        .select('id').eq('author_id', uid).eq('published', true).gte('created_at', STATS_START)
-      if (error) throw error
-      return { count: (data || []).length }
-    }
-
-    const [att, q, pr] = await Promise.allSettled([attendance(), quiz(), projects()])
-    for (const r of [att, q, pr]) if (r.status === 'rejected') console.warn('[Winter] სტატისტიკის წყარო:', r.reason)
-    if ([att, q, pr].every(r => r.status === 'rejected')) return null
-
-    return {
-      att: att.status === 'fulfilled' ? att.value : null,
-      quiz: q.status === 'fulfilled' ? q.value : null,
-      proj: pr.status === 'fulfilled' ? pr.value : null
-    }
-  }
-
-  function letterMessage({ att, quiz, proj }) {
-    if (att && att.total > 0 && att.percent !== null) {
-      if (att.percent >= 90) return 'დასწრებით კლუბის ნამდვილი სული ხარ: თითქმის არც ერთი შეხვედრა არ გამოგრჩენია! 👏'
-      if (att.percent >= 70) return 'შესანიშნავი ტემპი გქონდა, კლუბი შენით უფრო ძლიერია. 💪'
-      if (att.percent >= 40) return 'კარგი დასაწყისია! მეორე სემესტრში ერთად კიდევ უფრო მეტს გავაკეთებთ. 🌱'
-      return 'ახალ სემესტრში ერთად უფრო მეტს ვიქნებით, ჩვენ შენ გელოდებით. 🌟'
-    }
-    if (quiz && quiz.count > 0) return 'ვიქტორინებში მონაწილეობით კლუბს განსაკუთრებული ენერგია შემატე! ⚡'
-    if (proj && proj.count > 0) return 'შენი პროექტები კლუბის სიამაყეა! 🔧'
-    return 'შენი ისტორია ახლა იწყება: ახალ წელს ახალი შეხვედრები, ვიქტორინები და პროექტები გველოდება. ✨'
-  }
-
-  function letterTiles({ att, quiz, proj }) {
-    const tiles = []
-    if (att && att.total > 0 && att.percent !== null) {
-      tiles.push(`
-        <div class="syl-tile">
-          <div class="syl-ring" style="--p:${att.percent}">
-            <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="syl-ring-bg" cx="22" cy="22" r="18"/><circle class="syl-ring-fg" cx="22" cy="22" r="18" pathLength="100"/></svg>
-            <b data-count="${att.percent}" data-suffix="%">0%</b>
-          </div>
-          <span>დასწრება</span><small>${att.attended} / ${att.total} შეხვედრა</small>
-        </div>`)
-    }
-    if (quiz && quiz.count > 0) {
-      tiles.push(`
-        <div class="syl-tile">
-          <b class="syl-num" data-count="${quiz.count}">0</b>
-          <span>ვიქტორინა</span><small>${quiz.avg !== null ? `საშუალო ${quiz.avg}%` : 'მონაწილეობა'}</small>
-        </div>`)
-    }
-    if (proj && proj.count > 0) {
-      tiles.push(`
-        <div class="syl-tile">
-          <b class="syl-num" data-count="${proj.count}">0</b>
-          <span>პროექტი</span><small>გამოქვეყნებული</small>
-        </div>`)
-    }
-    return tiles
-  }
-
-  function countUp(scope) {
-    scope.querySelectorAll('[data-count]').forEach(el => {
-      const target = Number(el.dataset.count)
-      const suffix = el.dataset.suffix || ''
-      if (reduceMotion() || !Number.isFinite(target) || target === 0) {
-        el.textContent = `${Number.isFinite(target) ? target : 0}${suffix}`
-        return
-      }
-      const t0 = performance.now()
-      const tick = now => {
-        const k = Math.min(1, (now - t0) / 900)
-        el.textContent = `${Math.round(target * (1 - Math.pow(1 - k, 3)))}${suffix}`
-        if (k < 1) requestAnimationFrame(tick)
-      }
-      requestAnimationFrame(tick)
-    })
-  }
-
-  function mountLetter(data, name) {
-    if (document.getElementById('syl-root')) return
-
-    const tiles = letterTiles(data)
-    const best = data.quiz && data.quiz.best !== null ? data.quiz.best : null
-    const onAccount = /account(\.html)?$/i.test(location.pathname)
-    const accountHref = new URL('account.html#my-stats', BASE_URL).href
-
-    const root = document.createElement('div')
-    root.id = 'syl-root'
-    root.className = 'nyt-root syl-root'
-    root.innerHTML = `
-      <div class="nyt-backdrop syl" role="dialog" aria-modal="true" aria-labelledby="syl-title" aria-hidden="false">
-        <div class="nyt-aura" aria-hidden="true"></div>
-        <div class="nyt-dust" aria-hidden="true"></div>
-        <div class="nyt-burst" aria-hidden="true"></div>
-        <button type="button" class="nyt-btn nyt-close" aria-label="დახურვა">×</button>
-        <div class="nyt-stage">
-          <div class="nyt-env">
-            <div class="nyt-env-back">${envelopeBackSVG()}</div>
-            <div class="nyt-env-front">${envelopeFrontSVG()}</div>
-            <div class="nyt-flap" aria-hidden="true">
-              <div class="nyt-flap-face nyt-flap-out">${flapSVG(false)}</div>
-              <div class="nyt-flap-face nyt-flap-in">${flapSVG(true)}</div>
-            </div>
-            <div class="nyt-seal" aria-hidden="true">${sealSVG()}</div>
-            <div class="nyt-ring" aria-hidden="true"></div>
-            <button type="button" class="nyt-btn nyt-open" aria-label="გახსენი კონვერტი — დააჭირე ბეჭედს"></button>
-          </div>
-          <div class="nyt-hint" aria-hidden="true">💌 შენთვის წერილი მოვიდა! დააჭირე ბეჭედს</div>
-          <article class="nyt-letter">
-            <div class="nyt-paper">
-              <span class="nyt-corner c1" aria-hidden="true">✦</span>
-              <span class="nyt-corner c2" aria-hidden="true">✦</span>
-              <span class="nyt-corner c3" aria-hidden="true">✦</span>
-              <span class="nyt-corner c4" aria-hidden="true">✦</span>
-              <div class="nyt-emblem nyt-line" style="--i:0" aria-hidden="true">🎄</div>
-              <h3 class="nyt-title nyt-line" style="--i:1" id="syl-title">შენი სემესტრის შეჯამება</h3>
-              <div class="nyt-rule nyt-line" style="--i:2" aria-hidden="true"><i></i><b>❄</b><i></i></div>
-              <p class="syl-to nyt-line" style="--i:3">მიმღები: <b>${escHtml(name)}</b></p>
-              <p class="nyt-line" style="--i:4">პირველი სემესტრი მიიწურა. აი, როგორი იყო ის შენთვის კლუბში:</p>
-              ${tiles.length ? `<div class="syl-grid nyt-line" style="--i:5;--n:${tiles.length}">${tiles.join('')}</div>` : ''}
-              <p class="nyt-line" style="--i:6">${escHtml(letterMessage(data))}</p>
-              ${best !== null ? `<p class="syl-best nyt-line" style="--i:7">🏆 ვიქტორინის საუკეთესო შედეგი: <b>${best}%</b></p>` : ''}
-              <p class="nyt-line" style="--i:8">მადლობა, რომ ჩვენთან ხარ! გისურვებთ თბილ და მხიარულ ახალ წელს. 🎄</p>
-              <p class="nyt-sign nyt-line" style="--i:9">სითბოთი,<span>ArduinoHub-ის ადმინისტრაცია 💙</span></p>
-              ${onAccount ? '' : `<a class="nyt-btn syl-link nyt-line" style="--i:10" href="${escHtml(accountHref)}">სრული სტატისტიკა →</a>`}
-              <button type="button" class="nyt-btn nyt-ok nyt-line" style="--i:11">კარგი 💙</button>
-            </div>
-          </article>
-        </div>
-      </div>`
-    document.body.appendChild(root)
-
-    const q = sel => root.querySelector(sel)
-    const modal = q('.nyt-backdrop')
-    const stage = q('.nyt-stage')
-    const burst = q('.nyt-burst')
-    const dust = q('.nyt-dust')
-    const openBtn = q('.nyt-open')
-    const paper = q('.nyt-paper')
-    const ok = q('.nyt-ok')
-    const close = q('.nyt-close')
-    const lastFocus = document.activeElement
-    let opened = false
-    let leaving = false
-    let timers = []
-
-    const later = (fn, ms) => { timers.push(setTimeout(fn, ms)) }
-
-    let dustHtml = ''
-    for (let i = 0; i < (isSmall() ? 14 : 24); i++) {
-      dustHtml += `<i style="--x:${f1(rnd(2, 98))}%;--s:${f1(rnd(3, 8))}px;--d:${f1(rnd(7, 15))}s;--dl:${f1(-rnd(0, 12))}s;--dx:${f1(rnd(-40, 40))}px"></i>`
-    }
-    dust.innerHTML = dustHtml
-
-    const unseal = () => {
-      if (opened) return
-      opened = true
-      openBtn.disabled = true
-      openBtn.setAttribute('tabindex', '-1')
-
-      const n = isSmall() ? 22 : 34
-      let b = ''
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + rnd(-0.2, 0.2)
-        const r = rnd(90, isSmall() ? 170 : 250)
-        b += `<i class="nyt-bs${i % 3 === 0 ? ' st' : ''}" style="--bx:${f1(Math.cos(a) * r)}px;--by:${f1(Math.sin(a) * r)}px;--bs:${f1(rnd(5, 12))}px;--bd:${f1(rnd(0.9, 1.7))}s"></i>`
-      }
-      burst.innerHTML = b
-      modal.classList.add('nyt-go')
-
-      if (reduceMotion()) {
-        stage.classList.add('nyt-opening', 'nyt-opened', 'nyt-instant')
-        countUp(paper)
-        later(() => ok.focus({ preventScroll: true }), 30)
-        return
-      }
-      stage.classList.add('nyt-opening')
-      later(() => countUp(paper), 3500)            // ციფრები იზრდება, როცა ბარათები უკვე ჩანს
-      later(() => {
-        stage.classList.add('nyt-opened')
-        ok.focus({ preventScroll: true })
-      }, 5600)
-    }
-
-    const onKey = e => {
-      if (e.key === 'Escape') { hide(); return }
-      if (e.key !== 'Tab') return
-      const items = opened ? [close, ...(q('.syl-link') ? [q('.syl-link')] : []), ok] : [close, openBtn]
-      const i = items.indexOf(document.activeElement)
-      if (e.shiftKey && i <= 0) { e.preventDefault(); items[items.length - 1].focus() }
-      else if (!e.shiftKey && (i === items.length - 1 || i === -1)) { e.preventDefault(); items[0].focus() }
-    }
-
-    function hide() {
-      if (leaving) return
-      leaving = true
-      timers.forEach(clearTimeout)
-      document.removeEventListener('keydown', onKey)
-      modal.setAttribute('aria-hidden', 'true')
-      modal.classList.add('nyt-leaving')
-      const finish = () => { root.remove(); letterUi = null }
-      if (reduceMotion()) finish()
-      else setTimeout(finish, 320)
-      if (lastFocus && lastFocus.isConnected && lastFocus.focus) lastFocus.focus({ preventScroll: true })
-    }
-
-    openBtn.addEventListener('click', unseal)
-    ok.addEventListener('click', hide)
-    close.addEventListener('click', hide)
-    modal.addEventListener('click', e => { if (e.target === modal || e.target === stage) hide() })
-    document.addEventListener('keydown', onKey)
-
-    letterUi = { hide, isOpened: () => opened }
-    requestAnimationFrame(() => {
-      modal.classList.add('nyt-show')
-      openBtn.focus({ preventScroll: true })
-    })
-  }
-
-  async function maybeShowLetter() {
-    if (!letterFlag.enabled || letterBusy || letterUi) return
-    if (/login(\.html)?$/i.test(location.pathname)) return
-
-    letterBusy = true
-    try {
-      const db = await getClient()
-      if (!db) return
-
-      const { data: sess } = await db.auth.getSession()
-      const user = sess?.session?.user
-      if (!user) return                                  // მხოლოდ ანგარიშით შესულებს
-
-      const stamp = letterFlag.stamp
-      const seenKey = `${LETTER_SEEN_PREFIX}${user.id}:${stamp || 'x'}`
-      if (readSeen(seenKey)) return
-
-      const data = await loadLetterData(db, user.id)
-      if (!data) return
-
-      await new Promise(resolve => setTimeout(resolve, 1200))   // გვერდს ჯერ ვაცლით ჩატვირთვას
-
-      // ამასობაში /statscancel გაიგზავნა, სხვა ტაბმა აჩვენა, ან ტაბი ფონზეა
-      if (!letterFlag.enabled || letterFlag.stamp !== stamp || document.hidden || readSeen(seenKey) || letterUi) return
-
-      writeSeen(seenKey)
-      mountLetter(data, userDisplayName(user))
-    } catch (err) {
-      console.warn('[Winter] წერილის ჩვენება ვერ მოხერხდა:', err)
-    } finally {
-      letterBusy = false
-    }
-  }
-
-  function setLetterFlag(enabled, stamp) {
-    const t = stamp ? new Date(stamp).getTime() : 0
-    letterFlag = { enabled: Boolean(enabled), stamp: Number.isFinite(t) && t ? String(t) : '' }
-
-    if (letterFlag.enabled) {
-      maybeShowLetter()
-    } else if (letterUi && !letterUi.isOpened()) {
-      letterUi.hide()                                    // /statscancel: ჯერ გაუხსნელი კონვერტი იხურება
-    }
-  }
-
-  async function fetchLetterFlag() {
-    const db = await getClient()
-    if (!db) return
-
-    const { data, error } = await db
-      .from('site_modes')
-      .select('enabled,updated_at')
-      .eq('id', STATS_MODE_ID)
-      .maybeSingle()
-
-    if (error) return
-    setLetterFlag(Boolean(data?.enabled), data?.updated_at)
-  }
-
   /* ---------- Supabase: მდგომარეობა და Realtime ---------- */
 
   async function fetchState() {
@@ -2360,23 +1999,15 @@
           apply(Boolean(payload.new?.enabled))
         }
       )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'site_modes', filter: `id=eq.${STATS_MODE_ID}` },
-        payload => {
-          if (payload.eventType === 'DELETE') return setLetterFlag(false, '')
-          setLetterFlag(Boolean(payload.new?.enabled), payload.new?.updated_at)
-        }
-      )
       .subscribe(status => {
         // კავშირის აღდგენისას გამოტოვებული ცვლილებები ისევ წამოვიღოთ
-        if (status === 'SUBSCRIBED') { fetchState(); fetchLetterFlag() }
+        if (status === 'SUBSCRIBED') fetchState()
       })
   }
 
   /* ---------- ბრძანებები: /winter და /winterstop ---------- */
 
-  async function runCommand(turnOn, modeId = MODE_ID) {
+  async function runCommand(turnOn) {
     const db = await getClient()
 
     if (!db) {
@@ -2403,23 +2034,16 @@
       return
     }
 
-    const stampNow = new Date().toISOString()
     const { error } = await db.from('site_modes').upsert({
-      id: modeId,
+      id: MODE_ID,
       enabled: turnOn,
-      updated_at: stampNow,
+      updated_at: new Date().toISOString(),
       updated_by: user.id
     })
 
     if (error) {
       console.error('[Winter] შენახვის შეცდომა:', error)
       toast('რეჟიმის შეცვლა ვერ მოხერხდა. შეამოწმე winter.sql')
-      return
-    }
-
-    if (modeId === STATS_MODE_ID) {
-      setLetterFlag(turnOn, stampNow)
-      toast(turnOn ? 'შეჯამების წერილი ჩაირთო ✉️' : 'შეჯამების წერილი გამოირთო')
       return
     }
 
@@ -2437,18 +2061,13 @@
       if (!form || !input || event.target !== form) return
 
       const command = input.value.trim().toLowerCase()
-      const known = ['/winter', '/winterstop', '/start', '/statscancel']
-      if (!known.includes(command)) return
+      if (command !== '/winter' && command !== '/winterstop') return
 
       event.preventDefault()
       event.stopImmediatePropagation()
       input.value = ''
 
-      if (command === '/start' || command === '/statscancel') {
-        await runCommand(command === '/start', STATS_MODE_ID)
-      } else {
-        await runCommand(command === '/winter')
-      }
+      await runCommand(command === '/winter')
     },
     true
   )
@@ -2469,13 +2088,11 @@
     if (readCache()) apply(true)
 
     fetchState()
-    fetchLetterFlag()
     subscribe()
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) return
       fetchState()
-      fetchLetterFlag()
       if (enabled) tryPlay()    // ტაბში დაბრუნებისას მუსიკა თუ გაჩერებულია, გაგრძელდეს
     })
   }
