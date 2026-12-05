@@ -1121,8 +1121,8 @@
               <div class="nyt-emblem nyt-line" style="--i:0" aria-hidden="true">🎄</div>
               <h3 class="nyt-title nyt-line" style="--i:1" id="nyt-title">ადმინისტრაცია პატარა სიურპრიზს ამზადებს!</h3>
               <div class="nyt-rule nyt-line" style="--i:2" aria-hidden="true"><i></i><b>❄</b><i></i></div>
-              <p class="nyt-hi nyt-line" style="--i:3">ძვირფასო კლუბის წევრო,</p>
-              <p class="nyt-line" style="--i:4">თქვენთვის პატარა საჩუქარი მოვიფიქრეთ. დიდი არაფერია, მაგრამ გულით გავაკეთეთ. 🎁</p>
+              <p class="nyt-hi nyt-line" style="--i:3">ძვირფასო კლუბის წევრებო,</p>
+              <p class="nyt-line" style="--i:4">თქვენთვის პატარა საჩუქარი მოვიფიქრე. დიდი არაფერია, მაგრამ იმედი მაქვს გაგიხარდებათ. 🎁</p>
               <p class="nyt-line" style="--i:5">რა არის? ჯერ საიდუმლოა. ცოტაც მოითმინეთ და ახალ წელს გაგიმხელთ. ✨</p>
               <p class="nyt-line" style="--i:6">ეს საჩუქარი ძალიან იმოქმედებს თქვენს *&^$*# და#^%&#*-ზე</p>
               <p class="nyt-sign nyt-line" style="--i:7">სითბოთი,<span>ArduinoHub-ის ადმინისტრაცია 💙</span></p>
