@@ -1082,8 +1082,8 @@
     root.innerHTML = `
       <div class="nyt-widget" id="nyt-widget">
         <button type="button" class="nyt-btn nyt-tree" id="nyt-tree" aria-haspopup="dialog"
-          aria-label="საახალწლო ნაძვის ხე — დააჭირე სიურპრიზის სანახავად">${treeSVG(5)}</button>
-        <button type="button" class="nyt-btn nyt-note${readGiftSeen() ? ' nyt-gone' : ''}" id="nyt-note"
+          aria-label="საახალწლო ნაძვის ხე — დააჭირე სიურპრიზის სანახავად">${treeSVG(5)}<span class="nyt-tap${readGiftSeen() ? ' nyt-gone' : ''}" aria-hidden="true">დამაჭირე! 👆</span></button>
+        <button type="button" class="nyt-btn nyt-note" id="nyt-note"
           aria-haspopup="dialog" aria-label="გახსენი საახალწლო წერილი">
           <i class="nyt-pin" aria-hidden="true"></i>
           <span class="nyt-arrow" aria-hidden="true">➜</span>
@@ -1119,12 +1119,12 @@
               <span class="nyt-corner c3" aria-hidden="true">✦</span>
               <span class="nyt-corner c4" aria-hidden="true">✦</span>
               <div class="nyt-emblem nyt-line" style="--i:0" aria-hidden="true">🎄</div>
-              <h3 class="nyt-title nyt-line" style="--i:1" id="nyt-title">ადმინისტრაცია საჩუქარს უმზადებს!</h3>
+              <h3 class="nyt-title nyt-line" style="--i:1" id="nyt-title">ადმინისტრაცია პატარა სიურპრიზს ამზადებს!</h3>
               <div class="nyt-rule nyt-line" style="--i:2" aria-hidden="true"><i></i><b>❄</b><i></i></div>
               <p class="nyt-hi nyt-line" style="--i:3">ძვირფასო მეგობარო,</p>
-              <p class="nyt-line" style="--i:4">ჩვენ ახლა თქვენთვის სიურპრიზს ვამზადებთ — ისეთს, რომ ზამთრის ღამეც კი უფრო თბილი გახდება. 🎁</p>
-              <p class="nyt-line" style="--i:5">ცოტაც დაგველოდეთ და ახალ წელს გაგიხსნით. ✨</p>
-              <p class="nyt-line" style="--i:6">ვიდრე ეს დღე დადგება, ნაძვის ხეზე შუქი არ ჩაქრება, ჩვენ კი თქვენთვის გულით ვიმუშავებთ.</p>
+              <p class="nyt-line" style="--i:4">თქვენთვის პატარა საჩუქარი მოვიფიქრეთ. დიდი არაფერია, მაგრამ გულით გავაკეთეთ. 🎁</p>
+              <p class="nyt-line" style="--i:5">რა არის, ჯერ საიდუმლოა. ცოტაც მოითმინეთ და ახალ წელს გაგიმხელთ. ✨</p>
+              <p class="nyt-line" style="--i:6">სანამ ის დღე მოვა, ნაძვის ხეზე შუქი ანთებული გვექნება, თქვენც ჩვენთან ერთად დაელოდეთ.</p>
               <p class="nyt-sign nyt-line" style="--i:7">სითბოთი,<span>ArduinoHub-ის ადმინისტრაცია 💙</span></p>
               <button type="button" class="nyt-btn nyt-ok nyt-line" style="--i:8" id="nyt-ok">კარგი, დაგელოდებით 💙</button>
             </div>
@@ -1192,7 +1192,7 @@
       buildBurst()
       modal.classList.add('nyt-go')
       writeGiftSeen()
-      note.classList.add('nyt-gone')
+      root.querySelector('.nyt-tap')?.classList.add('nyt-gone')
 
       if (reduceMotion()) {
         stage.classList.add('nyt-opening', 'nyt-opened', 'nyt-instant')
