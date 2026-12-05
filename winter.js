@@ -975,6 +975,120 @@
     }
   }
 
+  /* ---------- საახალწლო სიურპრიზის ხე (ქვედა მარცხენა კუთხე) ----------
+     ბარათზე ან ხეზე დაჭერისას იხსნება ფანჯარა „ადმინისტრაცია საჩუქარს უმზადებს“.
+     ქვედა მარჯვენა კუთხე დაკავებულია AI ჩატითა და მუსიკის ღილაკით, ამიტომ ხე მარცხნივაა.
+     იქმნება და იშლება დანარჩენ ზამთრის დეკორთან ერთად (/winter, /winterstop).
+     ყველა კლასი nyt- პრეფიქსითაა → ny-countdown-თან კონფლიქტი არ არის. */
+
+  const GIFT_SEEN_KEY = 'arduinohub_ny_tree_seen'   // ბარათი ქრება პირველი გახსნის შემდეგ
+  let giftTree = null
+
+  const readGiftSeen = () => {
+    try { return localStorage.getItem(GIFT_SEEN_KEY) === '1' } catch { return false }
+  }
+  const writeGiftSeen = () => {
+    try { localStorage.setItem(GIFT_SEEN_KEY, '1') } catch {}
+  }
+
+  function addGiftTree() {
+    if (giftTree || document.getElementById('nyt-root')) return
+
+    const root = document.createElement('div')
+    root.id = 'nyt-root'
+    root.className = 'nyt-root'
+    root.innerHTML = `
+      <div class="nyt-widget" id="nyt-widget">
+        <button type="button" class="nyt-btn nyt-tree" id="nyt-tree" aria-haspopup="dialog"
+          aria-label="საახალწლო ნაძვის ხე — დააჭირე სიურპრიზის სანახავად">${treeSVG(5)}</button>
+        <button type="button" class="nyt-btn nyt-note${readGiftSeen() ? ' nyt-gone' : ''}" id="nyt-note"
+          aria-haspopup="dialog" aria-label="გახსენი საახალწლო სიურპრიზი">
+          <i class="nyt-pin" aria-hidden="true"></i>
+          <span class="nyt-arrow" aria-hidden="true">➜</span>
+          <span>დამაჭირე! 🎁</span>
+        </button>
+      </div>
+      <div class="nyt-backdrop" id="nyt-modal" role="dialog" aria-modal="true"
+        aria-labelledby="nyt-title" aria-hidden="true">
+        <div class="nyt-card">
+          <button type="button" class="nyt-btn nyt-close" id="nyt-close" aria-label="დახურვა">×</button>
+          <div class="nyt-gift" aria-hidden="true">🎁</div>
+          <div class="nyt-title" id="nyt-title" role="heading" aria-level="3">ადმინისტრაცია საჩუქარს უმზადებს!</div>
+          <div class="nyt-text">ჩვენ ახლა თქვენთვის სიურპრიზს ვამზადებთ. ცოტაც დაგველოდეთ და ახალ წელს გაგიხსნით. 🎄✨</div>
+          <div class="nyt-bar" aria-hidden="true"><i></i></div>
+          <button type="button" class="nyt-btn nyt-ok" id="nyt-ok">კარგი, დაგელოდებით 💙</button>
+        </div>
+      </div>`
+    document.body.appendChild(root)
+
+    const q = sel => root.querySelector(sel)
+    const widget = q('#nyt-widget')
+    const modal = q('#nyt-modal')
+    const tree = q('#nyt-tree')
+    const note = q('#nyt-note')
+    const ok = q('#nyt-ok')
+    const close = q('#nyt-close')
+    let lastFocus = null
+
+    const open = () => {
+      lastFocus = document.activeElement
+      modal.classList.remove('nyt-run')
+      void modal.offsetWidth                     // progress bar თავიდან დაიწყოს
+      modal.classList.add('nyt-show', 'nyt-run')
+      modal.setAttribute('aria-hidden', 'false')
+      note.classList.add('nyt-gone')
+      writeGiftSeen()
+      ok.focus({ preventScroll: true })
+    }
+
+    const hide = () => {
+      if (!modal.classList.contains('nyt-show')) return
+      modal.classList.remove('nyt-show', 'nyt-run')
+      modal.setAttribute('aria-hidden', 'true')
+      const back = lastFocus && lastFocus.isConnected && lastFocus.offsetParent !== null ? lastFocus : tree
+      back.focus({ preventScroll: true })
+    }
+
+    tree.addEventListener('click', open)
+    note.addEventListener('click', open)
+    ok.addEventListener('click', hide)
+    close.addEventListener('click', hide)
+    modal.addEventListener('click', e => { if (e.target === modal) hide() })
+
+    const onKey = e => {
+      if (!modal.classList.contains('nyt-show')) return
+      if (e.key === 'Escape') { hide(); return }
+      if (e.key === 'Tab') {                     // ფოკუსი ფანჯრის შიგნით რჩება
+        const items = [close, ok]
+        const i = items.indexOf(document.activeElement)
+        if (e.shiftKey && i <= 0) { e.preventDefault(); ok.focus() }
+        else if (!e.shiftKey && (i === items.length - 1 || i === -1)) { e.preventDefault(); close.focus() }
+      }
+    }
+    document.addEventListener('keydown', onKey)
+
+    // გვერდის ბოლოში footer-ის საკუთარი ხეები დგას → ჩვენი ხე ნაზად ქრება, რომ არ გადაეფაროს
+    let io = null
+    const footer = document.querySelector('footer')
+    if (footer && 'IntersectionObserver' in window) {
+      io = new IntersectionObserver(entries => {
+        widget.classList.toggle('nyt-away', entries[0].isIntersecting)
+      }, { rootMargin: '0px 0px 160px 0px' })
+      io.observe(footer)
+    }
+
+    giftTree = { root, io, onKey }
+  }
+
+  function removeGiftTree() {
+    if (giftTree) {
+      document.removeEventListener('keydown', giftTree.onKey)
+      if (giftTree.io) giftTree.io.disconnect()
+      giftTree = null
+    }
+    document.getElementById('nyt-root')?.remove()
+  }
+
   let garlandResizeTimer = 0
   let garlandWidth = 0
   function onGarlandResize() {
@@ -1023,6 +1137,7 @@
     addHat()
     addDrift()
     addSectionDecor()
+    addGiftTree()
 
     window.addEventListener('resize', onGarlandResize, { passive: true })
   }
@@ -1036,6 +1151,7 @@
     document.getElementById('winter-aurora')?.remove()
     document.getElementById('winter-glow')?.remove()
     document.getElementById('winter-snow')?.remove()
+    removeGiftTree()
     document.querySelectorAll('.winter-branch, .winter-icicles, .winter-hat, .winter-drift, .winter-deco').forEach(node => node.remove())
 
     document.querySelectorAll('[data-winter-pos]').forEach(el => {
