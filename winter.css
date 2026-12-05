@@ -1042,6 +1042,55 @@ html body .nyt-root .nyt-close:hover{
 @media (max-width:700px){ .nyt-tap{ font-size:12.5px; padding:6px 11px; } }
 @media (prefers-reduced-motion:reduce){ .nyt-tap{ animation:none !important; } }
 
+/* ---------- სემესტრის შეჯამების წერილი (syl-) ---------- */
+.nyt-backdrop.syl{ --lh:min(720px,calc(100dvh - 24px)); }
+.syl .nyt-emblem{ font-size:clamp(30px,5vh,38px); }
+.syl .nyt-title{ margin:6px 0 6px; }
+.syl-to{ margin:0 0 6px !important; text-align:left; font-size:13px !important; color:#8a5f12 !important; }
+.syl-to b{ color:#7d1320; font-weight:800; }
+.syl-grid{
+  display:grid; grid-template-columns:repeat(var(--n,3),minmax(0,1fr)); gap:9px; margin:6px 0 14px;
+}
+.syl-tile{
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px; padding:12px 6px 10px;
+  border-radius:14px; text-align:center;
+  background:linear-gradient(170deg,rgba(255,255,255,.8),rgba(247,230,176,.55));
+  box-shadow:inset 0 0 0 1px rgba(184,134,11,.4),0 6px 14px rgba(120,80,10,.12);
+}
+.syl-tile span{ font-weight:800; font-size:13px; line-height:1.3; color:#7d1320; }
+.syl-tile small{ font-size:11.5px; line-height:1.35; color:#6b4423; }
+.syl-num{ font-size:34px; line-height:64px; height:64px; font-weight:800; color:#a91d2c; text-shadow:0 1px 0 rgba(255,255,255,.8); }
+.syl-ring{ position:relative; width:64px; height:64px; display:grid; place-items:center; }
+.syl-ring svg{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
+.syl-ring-bg{ fill:none; stroke:rgba(184,134,11,.25); stroke-width:4; }
+.syl-ring-fg{
+  fill:none; stroke:#d62839; stroke-width:4; stroke-linecap:round;
+  stroke-dasharray:100; stroke-dashoffset:calc(100 - var(--p,0));
+  filter:drop-shadow(0 0 3px rgba(214,40,57,.45));
+}
+.syl-ring b{ position:relative; font-size:16px; font-weight:800; color:#a91d2c; }
+.nyt-stage.nyt-opening .syl-ring-fg{ animation:sylRing 1.5s cubic-bezier(.3,.7,.2,1) 3.5s both; }
+.nyt-stage.nyt-instant .syl-ring-fg{ animation:none !important; }
+.syl-best{ margin:0 0 8px !important; color:#7d1320 !important; }
+.syl-best b{ color:#a91d2c; }
+html body .nyt-root .syl-link{
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px; margin:4px 8px 0; padding:0 18px;
+  border-radius:14px; font-size:14px; font-weight:700; text-decoration:none; text-shadow:none;
+  color:#7d1320 !important; background:rgba(242,193,78,.28) !important;
+  border:1px solid rgba(184,134,11,.65) !important; box-shadow:none !important;
+}
+html body .nyt-root .syl-link:hover{ background:rgba(242,193,78,.55) !important; color:#5e0b17 !important; }
+@keyframes sylRing{from{stroke-dashoffset:100}}
+@media (max-width:700px){
+  .nyt-backdrop.syl{ --lh:min(720px,calc(100dvh - 84px)); padding-top:60px; padding-bottom:14px; }
+  .syl-grid{ gap:6px; }
+  .syl-tile{ padding:10px 3px 8px; }
+  .syl-tile span{ font-size:12px; }
+  .syl-tile small{ font-size:10.5px; }
+  .syl-ring{ width:56px; height:56px; }
+  .syl-num{ font-size:30px; line-height:56px; height:56px; }
+}
+
 /* ---------- ანიმაციები ---------- */
 @keyframes nytSway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
 @keyframes nytAura{0%,100%{opacity:.7;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
