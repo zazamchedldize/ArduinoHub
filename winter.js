@@ -975,8 +975,9 @@
     }
   }
 
-  /* ---------- საახალწლო სიურპრიზის ხე (ქვედა მარცხენა კუთხე) ----------
-     ბარათზე ან ხეზე დაჭერისას იხსნება ფანჯარა „ადმინისტრაცია საჩუქარს უმზადებს“.
+  /* ---------- საახალწლო სიურპრიზის ხე + ჯადოსნური წერილი (ქვედა მარცხენა კუთხე) ----------
+     ბარათზე ან ხეზე დაჭერისას ეკრანზე ჩნდება დალუქული კონვერტი. ბეჭედზე დაჭერისას
+     ბეჭედი გატყდება, კლაპანი გაიხსნება, წერილი ამოვა, გაიზრდება და ტექსტი სტრიქონ-სტრიქონ გამოჩნდება.
      ქვედა მარჯვენა კუთხე დაკავებულია AI ჩატითა და მუსიკის ღილაკით, ამიტომ ხე მარცხნივაა.
      იქმნება და იშლება დანარჩენ ზამთრის დეკორთან ერთად (/winter, /winterstop).
      ყველა კლასი nyt- პრეფიქსითაა → ny-countdown-თან კონფლიქტი არ არის. */
@@ -991,6 +992,87 @@
     try { localStorage.setItem(GIFT_SEEN_KEY, '1') } catch {}
   }
 
+  // კონვერტის უკანა მხარე: მუქი წითელი + ოქროსფერი რომბული ორნამენტი
+  function envelopeBackSVG() {
+    const id = uid()
+    return `
+<svg viewBox="0 0 300 200" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="eb${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a0d16"/><stop offset="1" stop-color="#7d1320"/>
+    </linearGradient>
+    <pattern id="ep${id}" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M9 3L15 9L9 15L3 9Z" fill="none" stroke="#f2c14e" stroke-opacity=".16" stroke-width=".8"/>
+    </pattern>
+  </defs>
+  <rect width="300" height="200" rx="9" fill="url(#eb${id})"/>
+  <rect width="300" height="200" rx="9" fill="url(#ep${id})"/>
+</svg>`
+  }
+
+  // კონვერტის წინა მხარე (ჯიბე): V-ს ფორმის ამოჭრით, ოქროსფერი კიდეებით და ფიფქებით
+  function envelopeFrontSVG() {
+    const id = uid()
+    return `
+<svg viewBox="0 0 300 200" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="ef${id}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e03a4b"/><stop offset=".55" stop-color="#b21f30"/><stop offset="1" stop-color="#7f1120"/>
+    </linearGradient>
+    <linearGradient id="eg${id}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b8821b"/><stop offset=".5" stop-color="#ffe28a"/><stop offset="1" stop-color="#b8821b"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 8Q0 0 8 0L150 118L292 0Q300 0 300 8L300 192Q300 200 292 200L8 200Q0 200 0 192Z" fill="url(#ef${id})"/>
+  <path d="M0 200L112 112M300 200L188 112" stroke="#5e0b17" stroke-opacity=".45" stroke-width="1.4" fill="none"/>
+  <path d="M2 2L150 118L298 2" fill="none" stroke="url(#eg${id})" stroke-width="2.2" stroke-linejoin="round"/>
+  <g fill="none" stroke="#fff3c9" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round">
+    <path d="M48 168l0 -14M41 161l14 0M43 156l10 10M53 156l-10 10"/>
+    <path d="M252 168l0 -14M245 161l14 0M247 156l10 10M257 156l-10 10"/>
+  </g>
+</svg>`
+  }
+
+  // კლაპანი (ორი მხარე: გარეთა წითელი და შიდა მუქი, მათ შორის გადართვა ანიმაციის შუაგულში)
+  function flapSVG(inner) {
+    const id = uid()
+    const stops = inner
+      ? '<stop offset="0" stop-color="#4a0a13"/><stop offset="1" stop-color="#7d1320"/>'
+      : '<stop offset="0" stop-color="#e84457"/><stop offset=".6" stop-color="#bd2335"/><stop offset="1" stop-color="#8f1422"/>'
+    return `
+<svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="fl${id}" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient>
+    <linearGradient id="fg${id}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b8821b"/><stop offset=".5" stop-color="#ffe28a"/><stop offset="1" stop-color="#b8821b"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0H300L150 118Z" fill="url(#fl${id})"/>
+  <path d="M2 1L150 116L298 1" fill="none" stroke="url(#fg${id})" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>`
+  }
+
+  // ცვილის ბეჭედი ოქროსფერი ვარსკვლავით
+  function sealSVG() {
+    const id = uid()
+    return `
+<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="sw${id}" cx=".35" cy=".3">
+      <stop offset="0" stop-color="#ff7a89"/><stop offset=".45" stop-color="#d62839"/><stop offset="1" stop-color="#7a0f1d"/>
+    </radialGradient>
+    <linearGradient id="ss${id}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff7cf"/><stop offset=".5" stop-color="#ffd966"/><stop offset="1" stop-color="#c8921f"/>
+    </linearGradient>
+  </defs>
+  <path d="M50 4C62 2 70 8 80 12C92 18 96 30 96 42C98 56 94 68 84 80C74 92 62 96 50 96C36 98 24 92 16 82C6 70 2 58 4 46C4 32 10 20 20 12C30 6 40 6 50 4Z" fill="url(#sw${id})"/>
+  <circle cx="50" cy="50" r="33" fill="none" stroke="#7a0f1d" stroke-opacity=".55" stroke-width="2"/>
+  <circle cx="50" cy="50" r="33" fill="none" stroke="#ff9aa4" stroke-opacity=".35" stroke-width="1" transform="translate(-1 -1)"/>
+  <path d="${starPath(50, 51, 22, 9.5)}" fill="url(#ss${id})" stroke="#8a5f12" stroke-width=".8" stroke-linejoin="round"/>
+  <ellipse cx="34" cy="26" rx="10" ry="5" fill="#fff" opacity=".28" transform="rotate(-30 34 26)"/>
+</svg>`
+  }
+
   function addGiftTree() {
     if (giftTree || document.getElementById('nyt-root')) return
 
@@ -1002,21 +1084,51 @@
         <button type="button" class="nyt-btn nyt-tree" id="nyt-tree" aria-haspopup="dialog"
           aria-label="საახალწლო ნაძვის ხე — დააჭირე სიურპრიზის სანახავად">${treeSVG(5)}</button>
         <button type="button" class="nyt-btn nyt-note${readGiftSeen() ? ' nyt-gone' : ''}" id="nyt-note"
-          aria-haspopup="dialog" aria-label="გახსენი საახალწლო სიურპრიზი">
+          aria-haspopup="dialog" aria-label="გახსენი საახალწლო წერილი">
           <i class="nyt-pin" aria-hidden="true"></i>
           <span class="nyt-arrow" aria-hidden="true">➜</span>
-          <span>დამაჭირე! 🎁</span>
+          <span>გახსენი წერილი ✉️</span>
         </button>
       </div>
       <div class="nyt-backdrop" id="nyt-modal" role="dialog" aria-modal="true"
         aria-labelledby="nyt-title" aria-hidden="true">
-        <div class="nyt-card">
-          <button type="button" class="nyt-btn nyt-close" id="nyt-close" aria-label="დახურვა">×</button>
-          <div class="nyt-gift" aria-hidden="true">🎁</div>
-          <div class="nyt-title" id="nyt-title" role="heading" aria-level="3">ადმინისტრაცია საჩუქარს უმზადებს!</div>
-          <div class="nyt-text">ჩვენ ახლა თქვენთვის სიურპრიზს ვამზადებთ. ცოტაც დაგველოდეთ და ახალ წელს გაგიხსნით. 🎄✨</div>
-          <div class="nyt-bar" aria-hidden="true"><i></i></div>
-          <button type="button" class="nyt-btn nyt-ok" id="nyt-ok">კარგი, დაგელოდებით 💙</button>
+        <div class="nyt-aura" aria-hidden="true"></div>
+        <div class="nyt-dust" aria-hidden="true"></div>
+        <div class="nyt-burst" id="nyt-burst" aria-hidden="true"></div>
+        <button type="button" class="nyt-btn nyt-close" id="nyt-close" aria-label="დახურვა">×</button>
+
+        <div class="nyt-stage" id="nyt-stage">
+          <div class="nyt-env">
+            <div class="nyt-env-back">${envelopeBackSVG()}</div>
+            <div class="nyt-env-front">${envelopeFrontSVG()}</div>
+            <div class="nyt-flap" aria-hidden="true">
+              <div class="nyt-flap-face nyt-flap-out">${flapSVG(false)}</div>
+              <div class="nyt-flap-face nyt-flap-in">${flapSVG(true)}</div>
+            </div>
+            <div class="nyt-seal" aria-hidden="true">${sealSVG()}</div>
+            <div class="nyt-ring" aria-hidden="true"></div>
+            <button type="button" class="nyt-btn nyt-open" id="nyt-open"
+              aria-label="გახსენი კონვერტი — დააჭირე ბეჭედს"></button>
+          </div>
+          <div class="nyt-hint" aria-hidden="true">✨ დააჭირე ბეჭედს ✨</div>
+
+          <article class="nyt-letter" id="nyt-letter">
+            <div class="nyt-paper" id="nyt-paper">
+              <span class="nyt-corner c1" aria-hidden="true">✦</span>
+              <span class="nyt-corner c2" aria-hidden="true">✦</span>
+              <span class="nyt-corner c3" aria-hidden="true">✦</span>
+              <span class="nyt-corner c4" aria-hidden="true">✦</span>
+              <div class="nyt-emblem nyt-line" style="--i:0" aria-hidden="true">🎄</div>
+              <h3 class="nyt-title nyt-line" style="--i:1" id="nyt-title">ადმინისტრაცია საჩუქარს უმზადებს!</h3>
+              <div class="nyt-rule nyt-line" style="--i:2" aria-hidden="true"><i></i><b>❄</b><i></i></div>
+              <p class="nyt-hi nyt-line" style="--i:3">ძვირფასო მეგობარო,</p>
+              <p class="nyt-line" style="--i:4">ჩვენ ახლა თქვენთვის სიურპრიზს ვამზადებთ — ისეთს, რომ ზამთრის ღამეც კი უფრო თბილი გახდება. 🎁</p>
+              <p class="nyt-line" style="--i:5">ცოტაც დაგველოდეთ და ახალ წელს გაგიხსნით. ✨</p>
+              <p class="nyt-line" style="--i:6">ვიდრე ეს დღე დადგება, ნაძვის ხეზე შუქი არ ჩაქრება, ჩვენ კი თქვენთვის გულით ვიმუშავებთ.</p>
+              <p class="nyt-sign nyt-line" style="--i:7">სითბოთი,<span>ArduinoHub-ის ადმინისტრაცია 💙</span></p>
+              <button type="button" class="nyt-btn nyt-ok nyt-line" style="--i:8" id="nyt-ok">კარგი, დაგელოდებით 💙</button>
+            </div>
+          </article>
         </div>
       </div>`
     document.body.appendChild(root)
@@ -1024,45 +1136,122 @@
     const q = sel => root.querySelector(sel)
     const widget = q('#nyt-widget')
     const modal = q('#nyt-modal')
+    const stage = q('#nyt-stage')
+    const burst = q('#nyt-burst')
+    const dust = q('.nyt-dust')
     const tree = q('#nyt-tree')
     const note = q('#nyt-note')
+    const openBtn = q('#nyt-open')
+    const paper = q('#nyt-paper')
     const ok = q('#nyt-ok')
     const close = q('#nyt-close')
     let lastFocus = null
+    let hideTimer = 0
+    let focusTimer = 0
+    let opened = false
+
+    // ოქროსფერი მტვერი, რომელიც ნელა მოცურავს ზემოთ (ერთხელ იქმნება გახსნისას)
+    const buildDust = () => {
+      const n = isSmall() ? 14 : 24
+      let html = ''
+      for (let i = 0; i < n; i++) {
+        html += `<i style="--x:${f1(rnd(2, 98))}%;--s:${f1(rnd(3, 8))}px;--d:${f1(rnd(7, 15))}s;--dl:${f1(-rnd(0, 12))}s;--dx:${f1(rnd(-40, 40))}px"></i>`
+      }
+      dust.innerHTML = html
+    }
+
+    // სანთლის/ჯადოსნური აფეთქება კონვერტის ცენტრიდან
+    const buildBurst = () => {
+      const n = isSmall() ? 22 : 34
+      let html = ''
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + rnd(-0.2, 0.2)
+        const r = rnd(90, isSmall() ? 170 : 250)
+        const kind = i % 3 === 0 ? ' st' : ''
+        html += `<i class="nyt-bs${kind}" style="--bx:${f1(Math.cos(a) * r)}px;--by:${f1(Math.sin(a) * r)}px;--bs:${f1(rnd(5, 12))}px;--bd:${f1(rnd(0.9, 1.7))}s"></i>`
+      }
+      burst.innerHTML = html
+    }
+
+    const resetStage = () => {
+      opened = false
+      stage.classList.remove('nyt-opening', 'nyt-opened', 'nyt-instant')
+      modal.classList.remove('nyt-go')
+      openBtn.disabled = false
+      openBtn.removeAttribute('tabindex')
+      paper.scrollTop = 0
+      burst.innerHTML = ''
+    }
+
+    // ბეჭედზე დაჭერა: ბეჭედი ტყდება → კლაპანი იხსნება → წერილი ამოდის და იზრდება
+    const unseal = () => {
+      if (opened) return
+      opened = true
+      openBtn.disabled = true
+      openBtn.setAttribute('tabindex', '-1')
+      buildBurst()
+      modal.classList.add('nyt-go')
+      writeGiftSeen()
+      note.classList.add('nyt-gone')
+
+      if (reduceMotion()) {
+        stage.classList.add('nyt-opening', 'nyt-opened', 'nyt-instant')
+        focusTimer = setTimeout(() => ok.focus({ preventScroll: true }), 30)
+        return
+      }
+
+      stage.classList.add('nyt-opening')
+      // წერილი სრულად გაიზარდა → ღილაკზე ფოკუსი და კლავიატურით მართვა
+      focusTimer = setTimeout(() => {
+        stage.classList.add('nyt-opened')
+        ok.focus({ preventScroll: true })
+      }, 4300)
+    }
 
     const open = () => {
+      clearTimeout(hideTimer)
+      clearTimeout(focusTimer)
       lastFocus = document.activeElement
-      modal.classList.remove('nyt-run')
-      void modal.offsetWidth                     // progress bar თავიდან დაიწყოს
-      modal.classList.add('nyt-show', 'nyt-run')
+      resetStage()
+      buildDust()
+      modal.classList.remove('nyt-leaving')
+      void modal.offsetWidth                       // ანიმაცია ყოველ გახსნაზე თავიდან დაიწყოს
+      modal.classList.add('nyt-show')
       modal.setAttribute('aria-hidden', 'false')
-      note.classList.add('nyt-gone')
-      writeGiftSeen()
-      ok.focus({ preventScroll: true })
+      openBtn.focus({ preventScroll: true })
     }
 
     const hide = () => {
       if (!modal.classList.contains('nyt-show')) return
-      modal.classList.remove('nyt-show', 'nyt-run')
+      clearTimeout(focusTimer)
       modal.setAttribute('aria-hidden', 'true')
+      modal.classList.add('nyt-leaving')
+      const finish = () => {
+        modal.classList.remove('nyt-show', 'nyt-leaving')
+        resetStage()
+        dust.innerHTML = ''
+      }
+      if (reduceMotion()) finish()
+      else hideTimer = setTimeout(finish, 320)
       const back = lastFocus && lastFocus.isConnected && lastFocus.offsetParent !== null ? lastFocus : tree
       back.focus({ preventScroll: true })
     }
 
     tree.addEventListener('click', open)
     note.addEventListener('click', open)
+    openBtn.addEventListener('click', unseal)
     ok.addEventListener('click', hide)
     close.addEventListener('click', hide)
-    modal.addEventListener('click', e => { if (e.target === modal) hide() })
+    modal.addEventListener('click', e => { if (e.target === modal || e.target === stage) hide() })
 
     const onKey = e => {
       if (!modal.classList.contains('nyt-show')) return
       if (e.key === 'Escape') { hide(); return }
       if (e.key === 'Tab') {                     // ფოკუსი ფანჯრის შიგნით რჩება
-        const items = [close, ok]
+        const items = opened ? [close, ok] : [close, openBtn]
         const i = items.indexOf(document.activeElement)
-        if (e.shiftKey && i <= 0) { e.preventDefault(); ok.focus() }
-        else if (!e.shiftKey && (i === items.length - 1 || i === -1)) { e.preventDefault(); close.focus() }
+        if (e.shiftKey && i <= 0) { e.preventDefault(); items[items.length - 1].focus() }
+        else if (!e.shiftKey && (i === items.length - 1 || i === -1)) { e.preventDefault(); items[0].focus() }
       }
     }
     document.addEventListener('keydown', onKey)
@@ -1077,13 +1266,14 @@
       io.observe(footer)
     }
 
-    giftTree = { root, io, onKey }
+    giftTree = { root, io, onKey, timers: () => { clearTimeout(hideTimer); clearTimeout(focusTimer) } }
   }
 
   function removeGiftTree() {
     if (giftTree) {
       document.removeEventListener('keydown', giftTree.onKey)
       if (giftTree.io) giftTree.io.disconnect()
+      giftTree.timers()
       giftTree = null
     }
     document.getElementById('nyt-root')?.remove()
