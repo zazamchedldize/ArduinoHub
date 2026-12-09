@@ -1560,9 +1560,11 @@
   </style>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css">
-     <link rel="stylesheet" href="winter.css?v=3">
+     <link rel="stylesheet" href="winter.css?v=4">
      
   <link rel="stylesheet" href="ny-countdown.css?v=1">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="doomsday.css?v=1">
 </head>
 
 <body data-page="home">
@@ -1957,191 +1959,42 @@
   </script>
 
   
-  <!-- ===== DOOMSDAY COUNTDOWN ===== -->
-  <section class="doom-cd" id="doom-countdown" aria-labelledby="doom-cd-title" data-target="2026-12-17T00:00:00">
-    <div class="doom-cd-glow" aria-hidden="true"></div>
-
-    <div class="doom-cd-inner">
-      <p class="doom-cd-eyebrow"><i></i>ArduinoHub</p>
-
-      <h2 class="doom-cd-title" id="doom-cd-title">AVENGERS: <span>DOOMSDAY</span></h2>
-
-      <p class="doom-cd-sub" id="doom-cd-sub">პრემიერამდე დარჩა</p>
-
-      <div class="doom-cd-grid" role="timer" aria-label="Doomsday-მდე დარჩენილი დრო">
-        <div class="doom-cd-unit"><b id="doom-d">00</b><small>დღე</small></div>
-        <div class="doom-cd-unit"><b id="doom-h">00</b><small>საათი</small></div>
-        <div class="doom-cd-unit"><b id="doom-m">00</b><small>წუთი</small></div>
-        <div class="doom-cd-unit doom-cd-sec"><b id="doom-s">00</b><small>წამი</small></div>
-      </div>
-
-      
-    </div>
-  </section>
-
-  <script>
-  /* DOOMSDAY COUNTDOWN — ტიკ-ტაკი Web Audio-ით (ფაილი არ სჭირდება).
-     თარიღის შესაცვლელად: data-target ატრიბუტი ზემოთ (ფორმატი YYYY-MM-DDTHH:MM:SS) */
-  ;(function () {
-    var root = document.getElementById("doom-countdown")
-    if (!root) return
-
-    var target = new Date(root.getAttribute("data-target")).getTime()
-    var els = {
-      d: document.getElementById("doom-d"),
-      h: document.getElementById("doom-h"),
-      m: document.getElementById("doom-m"),
-      s: document.getElementById("doom-s"),
-      sub: document.getElementById("doom-cd-sub"),
-      btn: document.getElementById("doom-cd-sound"),
-      label: document.getElementById("doom-cd-sound-label")
-    }
-    var secBox = els.s.parentNode
-    var soundOn = false
-    var ctx = null
-    var timer = 0
-    var lastTotal = -1
-    var finished = false
-
-    function pad(n) { return n < 10 ? "0" + n : String(n) }
-
-    /* ---------- ხმა ---------- */
-    function getCtx() {
-      if (!ctx) {
-        var AC = window.AudioContext || window.webkitAudioContext
-        if (!AC) return null
-        ctx = new AC()
-      }
-      if (ctx.state === "suspended") ctx.resume()
-      return ctx
-    }
-
-    function tone(c, type, f0, f1, dur, vol, when) {
-      var t = c.currentTime + (when || 0)
-      var o = c.createOscillator()
-      var g = c.createGain()
-      o.type = type
-      o.frequency.setValueAtTime(f0, t)
-      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur)
-      g.gain.setValueAtTime(0.0001, t)
-      g.gain.exponentialRampToValueAtTime(vol, t + 0.004)
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-      o.connect(g); g.connect(c.destination)
-      o.start(t); o.stop(t + dur + 0.02)
-    }
-
-    function noise(c, dur, vol, f0, f1) {
-      var t = c.currentTime
-      var len = Math.floor(c.sampleRate * dur)
-      var buf = c.createBuffer(1, len, c.sampleRate)
-      var data = buf.getChannelData(0)
-      for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1
-      var src = c.createBufferSource()
-      src.buffer = buf
-      var filt = c.createBiquadFilter()
-      filt.type = "lowpass"
-      filt.frequency.setValueAtTime(f0, t)
-      filt.frequency.exponentialRampToValueAtTime(f1, t + dur)
-      var g = c.createGain()
-      g.gain.setValueAtTime(vol, t)
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-      src.connect(filt); filt.connect(g); g.connect(c.destination)
-      src.start(t)
-    }
-
-    // ჩვეულებრივი ტიკი
-    function playTick() {
-      var c = getCtx(); if (!c) return
-      tone(c, "triangle", 900, 260, 0.07, 0.35)
-      tone(c, "sine", 140, 70, 0.12, 0.3)
-    }
-    // ახალი წუთი: ღრმა დრამი
-    function playMinute() {
-      var c = getCtx(); if (!c) return
-      playTick()
-      tone(c, "sine", 110, 38, 0.7, 0.7)
-      noise(c, 0.35, 0.18, 800, 80)
-    }
-    // ბოლო 10 წამი: მკვეთრი სიგნალი
-    function playAlarm(left) {
-      var c = getCtx(); if (!c) return
-      tone(c, "square", 1320, 1320, 0.09, 0.12 + (10 - left) * 0.012)
-      tone(c, "sine", 120, 55, 0.18, 0.55)
-    }
-    // ნული: დიდი აფეთქება
-    function playBoom() {
-      var c = getCtx(); if (!c) return
-      tone(c, "sine", 90, 28, 1.8, 0.9)
-      tone(c, "sawtooth", 55, 30, 1.4, 0.25)
-      noise(c, 1.8, 0.5, 1800, 40)
-    }
-
-    function sound(total, prevTotal) {
-      if (!soundOn || document.hidden) return
-      if (total === prevTotal) return
-      if (total <= 0) { playBoom(); return }
-      if (total <= 10) { playAlarm(total); return }
-      if (total % 60 === 0) { playMinute(); return }
-      playTick()
-    }
-
-    /* ---------- ჩვენება ---------- */
-    function render() {
-      var ms = target - Date.now()
-      var total = Math.max(0, Math.floor(ms / 1000))
-
-      if (total !== lastTotal) {
-        var prev = lastTotal
-        lastTotal = total
-
-        els.d.textContent = pad(Math.floor(total / 86400))
-        els.h.textContent = pad(Math.floor(total % 86400 / 3600))
-        els.m.textContent = pad(Math.floor(total % 3600 / 60))
-        els.s.textContent = pad(total % 60)
-
-        secBox.classList.remove("tick")
-        void secBox.offsetWidth
-        secBox.classList.add("tick")
-
-        root.classList.toggle("doom-cd-urgent", total > 0 && total <= 10)
-        if (prev !== -1) sound(total, prev)
-      }
-
-      if (ms <= 0) {
-        if (!finished) {
-          finished = true
-          root.classList.add("doom-cd-done")
-          els.sub.textContent = "Doomsday დადგა 💥"
-        }
-        return
-      }
-      // შემდეგი გამოძახება ზუსტად შემდეგი წამის დასაწყისში
-      timer = setTimeout(render, (ms % 1000) + 5)
-    }
-
-    /* ---------- ხმის ღილაკი ---------- */
-    els.btn.addEventListener("click", function () {
-      soundOn = !soundOn
-      els.btn.setAttribute("aria-pressed", soundOn ? "true" : "false")
-      els.btn.classList.toggle("on", soundOn)
-      els.label.textContent = soundOn ? "ხმა ჩართულია" : "ხმის ჩართვა"
-      if (soundOn && !finished) playTick()   // ასევე "ააქტიურებს" ბრაუზერის აუდიოს
-    })
-
-    document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) { clearTimeout(timer); render() }
-    })
-
-    if (isNaN(target)) return
-    render()
-  })()
-  </script>
-  <!-- ===== / DOOMSDAY COUNTDOWN ===== -->
-
   <!-- ===== / საახალწლო ათვლა ===== -->
 
 
   <main>
+
+    <!-- ===== DOOMSDAY COUNTDOWN ===== -->
+    <section class="dd-section" id="doomsday-countdown" aria-label="Doomsday — ათვლა გამოსვლამდე">
+      <i class="dd-corner tl" aria-hidden="true"></i>
+      <i class="dd-corner tr" aria-hidden="true"></i>
+      <i class="dd-corner bl" aria-hidden="true"></i>
+      <i class="dd-corner br" aria-hidden="true"></i>
+
+      <p class="dd-eyebrow">Chemistry Club Presents</p>
+      <div class="dd-title" role="heading" aria-level="2">Doomsday</div>
+      <p class="dd-sub">The Final Chemistry</p>
+
+      <div class="dd-rule" aria-hidden="true"><i></i><b></b><i></i></div>
+
+      <div class="dd-timer" role="timer" aria-live="off">
+        <div class="dd-unit"><span class="dd-num" data-dd="d">00</span><span class="dd-lab">დღე</span></div>
+        <div class="dd-sep" aria-hidden="true">:</div>
+        <div class="dd-unit"><span class="dd-num" data-dd="h">00</span><span class="dd-lab">საათი</span></div>
+        <div class="dd-sep" aria-hidden="true">:</div>
+        <div class="dd-unit"><span class="dd-num" data-dd="m">00</span><span class="dd-lab">წუთი</span></div>
+        <div class="dd-sep" aria-hidden="true">:</div>
+        <div class="dd-unit"><span class="dd-num" data-dd="s">00</span><span class="dd-lab">წამი</span></div>
+      </div>
+
+      <p class="dd-date"><strong>17 დეკემბერი</strong> · 15:00</p>
+
+      <div class="dd-live" aria-live="polite">
+        <div class="dd-live-t">Doomsday უკვე აქ არის</div>
+        <div class="dd-live-s">ათვლა დასრულდა</div>
+      </div>
+    </section>
+    <!-- ===== / DOOMSDAY COUNTDOWN ===== -->
 
     <section class="hero">
 
@@ -3813,7 +3666,8 @@
 
 <audio id="quiz-music" src="sound/quiz.mp3" loop></audio>
      <script src="ny-countdown.js?v=1" defer></script>
-     <script src="winter.js?v=2" defer></script>
+     <script src="winter.js?v=3" defer></script>
+     <script src="doomsday.js?v=1" defer></script>
   <script src="hacker-fx.js"></script>
   <audio id="doom-music" loop>
   <source src="/doom.mp3" type="audio/mpeg">
