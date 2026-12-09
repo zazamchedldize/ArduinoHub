@@ -1,0 +1,115 @@
+/* =========================================================
+   ArduinoHub — DOOMSDAY Countdown (doomsday.css)
+   ფონტები: Bebas Neue (სათაური), Orbitron (ციფრები), FiraGO/Inter (ქართული ტექსტი)
+   ყველა კლასი dd- პრეფიქსითაა → სხვა სტილებთან კონფლიქტი არ არის
+   ========================================================= */
+.dd-section{
+  --dd-gold:#d9b25c;
+  --dd-gold-hi:#fff0c2;
+  --dd-red:#c8102e;
+  --dd-ink:#050807;
+  position:relative; isolation:isolate; overflow:hidden;
+  max-width:1216px; margin:26px auto 0; padding:64px 32px 56px;
+  border:1px solid rgba(217,178,92,.28); border-radius:16px;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(200,16,46,.28), transparent 55%),
+    radial-gradient(ellipse at 50% 120%, rgba(217,178,92,.14), transparent 60%),
+    linear-gradient(180deg,#0b0d0c,#050706);
+  box-shadow:0 30px 90px rgba(0,0,0,.65), inset 0 0 80px rgba(0,0,0,.6);
+  text-align:center;
+}
+/* ფარული "სკანირების" ხაზები */
+.dd-section::before{
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.35;
+  background:repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+}
+/* მოძრავი სინათლის ზოლი */
+.dd-section::after{
+  content:""; position:absolute; top:0; left:-40%; width:40%; height:100%; z-index:-1; pointer-events:none;
+  background:linear-gradient(100deg, transparent, rgba(255,240,194,.07), transparent);
+  animation:ddSweep 7s ease-in-out infinite;
+}
+@keyframes ddSweep{0%{transform:translateX(0)}60%,100%{transform:translateX(420%)}}
+
+.dd-corner{ position:absolute; width:26px; height:26px; border:2px solid var(--dd-gold); opacity:.7; pointer-events:none; }
+.dd-corner.tl{ top:14px; left:14px; border-right:0; border-bottom:0; }
+.dd-corner.tr{ top:14px; right:14px; border-left:0; border-bottom:0; }
+.dd-corner.bl{ bottom:14px; left:14px; border-right:0; border-top:0; }
+.dd-corner.br{ bottom:14px; right:14px; border-left:0; border-top:0; }
+
+.dd-eyebrow{
+  margin:0 0 6px; font:500 clamp(11px,1.5vw,14px)/1.4 "Rajdhani","Inter",sans-serif;
+  letter-spacing:.55em; text-transform:uppercase; color:var(--dd-gold);
+  padding-left:.55em;
+}
+.dd-title{
+  margin:0; font-family:"Bebas Neue","Orbitron",Impact,sans-serif; font-weight:400;
+  font-size:clamp(58px,13vw,168px); line-height:.95; letter-spacing:.06em; padding-left:.06em;
+  text-transform:uppercase;
+  background:linear-gradient(180deg,#fff7dc 0%,#e8c36d 42%,#9a6f1c 58%,#e8c36d 78%,#fff0c2 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 22px rgba(217,178,92,.35)) drop-shadow(0 4px 0 rgba(0,0,0,.55));
+}
+html body .dd-section .dd-title{ color:transparent; text-shadow:none; }
+.dd-sub{
+  margin:2px 0 0; font:400 clamp(16px,3vw,30px)/1.2 "Bebas Neue","Orbitron",sans-serif;
+  letter-spacing:.42em; padding-left:.42em; color:#f3ead2; text-transform:uppercase;
+}
+.dd-rule{ display:flex; align-items:center; justify-content:center; gap:14px; margin:22px auto 30px; max-width:520px; }
+.dd-rule i{ flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--dd-gold),transparent); }
+.dd-rule b{ width:9px; height:9px; transform:rotate(45deg); background:var(--dd-red); box-shadow:0 0 14px var(--dd-red); }
+
+.dd-timer{ display:flex; justify-content:center; align-items:stretch; gap:clamp(6px,1.6vw,18px); flex-wrap:nowrap; }
+.dd-unit{
+  position:relative; flex:0 1 auto; min-width:0; width:clamp(64px,17vw,150px);
+  padding:clamp(12px,2.2vw,22px) 4px clamp(10px,1.8vw,16px);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015));
+  border:1px solid rgba(217,178,92,.32); border-radius:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 14px 34px rgba(0,0,0,.5);
+}
+.dd-unit::after{ /* შუა ხაზი, "ბრუნვადი ციფერბლატის" ეფექტი */
+  content:""; position:absolute; left:0; right:0; top:46%; height:1px; background:rgba(0,0,0,.55);
+  box-shadow:0 1px 0 rgba(255,255,255,.05); pointer-events:none;
+}
+.dd-num{
+  display:block; font-family:"Orbitron","Share Tech Mono",monospace; font-weight:800;
+  font-size:clamp(26px,7.2vw,76px); line-height:1.05; letter-spacing:.02em;
+  font-variant-numeric:tabular-nums; color:#fff4d4;
+  text-shadow:0 0 18px rgba(217,178,92,.55), 0 0 2px rgba(255,255,255,.6);
+}
+.dd-num.tick{ animation:ddTick .35s ease-out; }
+@keyframes ddTick{0%{transform:translateY(-6px);opacity:.35}100%{transform:none;opacity:1}}
+.dd-lab{
+  display:block; margin-top:8px; font:600 clamp(9px,1.5vw,13px)/1 FiraGO,"Rajdhani",Inter,sans-serif;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--dd-gold);
+}
+.dd-sep{ align-self:center; font:700 clamp(18px,4vw,44px)/1 "Orbitron",monospace; color:var(--dd-red); text-shadow:0 0 14px rgba(200,16,46,.8); animation:ddBlink 1s steps(2,jump-none) infinite; padding-bottom:18px; }
+@keyframes ddBlink{50%{opacity:.25}}
+
+.dd-date{
+  margin:30px 0 0; font:500 clamp(12px,2vw,16px)/1.5 FiraGO,"Rajdhani",Inter,sans-serif;
+  letter-spacing:.2em; text-transform:uppercase; color:#cdbf9b;
+}
+.dd-date strong{ color:#fff0c2; font-weight:700; }
+
+/* ათვლის დასრულების მდგომარეობა */
+.dd-live{ display:none; margin-top:6px; }
+.dd-live .dd-live-t{ font:400 clamp(30px,6vw,64px)/1 "Bebas Neue",Impact,sans-serif; letter-spacing:.14em; color:#fff0c2; text-shadow:0 0 28px rgba(200,16,46,.85); animation:ddPulse 1.6s ease-in-out infinite; }
+.dd-live .dd-live-s{ margin-top:10px; font:500 clamp(12px,2vw,16px)/1.4 FiraGO,Inter,sans-serif; letter-spacing:.18em; text-transform:uppercase; color:var(--dd-gold); }
+@keyframes ddPulse{0%,100%{opacity:.8}50%{opacity:1}}
+.dd-section.dd-done .dd-timer,
+.dd-section.dd-done .dd-date{ display:none; }
+.dd-section.dd-done .dd-live{ display:block; }
+
+@media (max-width:520px){
+  .dd-section{ margin:16px 12px 0; padding:46px 10px 36px; border-radius:12px; }
+  .dd-eyebrow{ letter-spacing:.32em; padding-left:.32em; }
+  .dd-sub{ letter-spacing:.26em; padding-left:.26em; }
+  .dd-sep{ display:none; }
+  .dd-timer{ gap:6px; }
+  .dd-unit{ width:auto; flex:1 1 0; }
+}
+@media (prefers-reduced-motion:reduce){
+  .dd-section::after,.dd-sep,.dd-num.tick,.dd-live .dd-live-t{ animation:none !important; }
+}
