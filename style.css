@@ -12271,3 +12271,196 @@ body[data-page="home"] footer{
     text-shadow: 0 0 10px rgba(245, 208, 254, 0.9);
   }
 }
+
+/* =====================================================
+   DOOMSDAY COUNTDOWN
+   ===================================================== */
+.doom-cd{
+  --dc-a:#22d395;
+  --dc-b:#00ff66;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:72px 20px 80px;
+  text-align:center;
+  border-bottom:1px solid rgba(255,255,255,.06);
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(34,211,149,.16),transparent 62%),
+    linear-gradient(180deg,#020706 0%,#04100c 100%);
+}
+.doom-cd::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.45;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:52px 52px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 15%,transparent 70%);
+  mask-image:radial-gradient(ellipse at 50% 50%,#000 15%,transparent 70%);
+}
+.doom-cd-glow{
+  position:absolute;
+  z-index:-1;
+  left:50%;
+  top:-160px;
+  width:620px;
+  height:420px;
+  max-width:140%;
+  transform:translateX(-50%);
+  border-radius:50%;
+  background:rgba(34,211,149,.22);
+  filter:blur(90px);
+  pointer-events:none;
+  animation:doomGlow 5s ease-in-out infinite alternate;
+}
+@keyframes doomGlow{
+  from{opacity:.5;transform:translateX(-50%) scale(.9)}
+  to{opacity:1;transform:translateX(-50%) scale(1.1)}
+}
+
+.doom-cd-inner{
+  max-width:860px;
+  margin:0 auto;
+  position:relative;
+}
+
+.doom-cd-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 16px;
+  padding:7px 16px;
+  font:700 11px Inter,sans-serif;
+  letter-spacing:3px;
+  color:var(--dc-a);
+  border:1px solid rgba(34,211,149,.35);
+  border-radius:999px;
+  background:rgba(34,211,149,.07);
+}
+.doom-cd-eyebrow i{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--dc-b);
+  box-shadow:0 0 10px var(--dc-b);
+  animation:doomBlink 1.2s ease-in-out infinite;
+}
+@keyframes doomBlink{50%{opacity:.25}}
+
+.doom-cd-title{
+  margin:0;
+  font-family:Orbitron,Inter,sans-serif;
+  font-weight:900;
+  font-size:clamp(26px,5.4vw,56px);
+  line-height:1.1;
+  letter-spacing:.04em;
+  color:#fff;
+  text-transform:uppercase;
+}
+.doom-cd-title span{
+  display:inline-block;
+  background:linear-gradient(100deg,#22d395,#00ff66 50%,#b6ffd9);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 0 18px rgba(34,211,149,.45));
+}
+
+.doom-cd-sub{
+  margin:14px 0 34px;
+  color:rgba(234,255,240,.65);
+  font-size:clamp(14px,2vw,17px);
+  letter-spacing:.5px;
+}
+
+.doom-cd-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:clamp(8px,2vw,18px);
+  max-width:700px;
+  margin:0 auto;
+}
+.doom-cd-unit{
+  position:relative;
+  padding:clamp(16px,3vw,26px) 6px clamp(12px,2vw,18px);
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015));
+  box-shadow:inset 0 1px rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.35);
+}
+.doom-cd-unit::after{
+  content:"";
+  position:absolute;
+  left:10px;
+  right:10px;
+  top:50%;
+  height:1px;
+  background:rgba(0,0,0,.4);
+}
+.doom-cd-unit b{
+  display:block;
+  font-family:Orbitron,Inter,sans-serif;
+  font-weight:800;
+  font-size:clamp(30px,7.5vw,68px);
+  line-height:1.05;
+  color:#fff;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 0 22px rgba(34,211,149,.35);
+}
+.doom-cd-unit small{
+  display:block;
+  margin-top:8px;
+  font-size:clamp(9px,1.6vw,12px);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--dc-a);
+}
+
+/* წამის ტიკის ანიმაცია */
+.doom-cd-sec.tick{animation:doomTick .35s ease-out}
+@keyframes doomTick{
+  0%{transform:scale(1.07);border-color:rgba(0,255,102,.9);box-shadow:inset 0 1px rgba(255,255,255,.08),0 0 30px rgba(34,211,149,.45)}
+  100%{transform:scale(1)}
+}
+
+/* ბოლო 10 წამი */
+.doom-cd-urgent .doom-cd-unit b{color:#ff5d6c;text-shadow:0 0 22px rgba(255,93,108,.6)}
+.doom-cd-urgent .doom-cd-sec{border-color:rgba(255,93,108,.6)}
+.doom-cd-urgent .doom-cd-sec small{color:#ff8e99}
+
+/* დასრულდა */
+.doom-cd-done .doom-cd-sub{color:var(--dc-b);font-weight:700}
+.doom-cd-done .doom-cd-title span{animation:doomBlink 1s ease-in-out infinite}
+
+/* ხმის ღილაკი */
+.doom-cd-sound{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  margin-top:30px;
+  padding:12px 22px;
+  border-radius:999px;
+  border:1px solid rgba(34,211,149,.45);
+  background:rgba(34,211,149,.08);
+  color:var(--dc-a);
+  font:700 14px FiraGO,Inter,sans-serif;
+  cursor:pointer;
+  transition:transform .2s,background .2s,border-color .2s,color .2s;
+}
+.doom-cd-sound:hover{transform:translateY(-2px);background:rgba(34,211,149,.16);border-color:var(--dc-a)}
+.doom-cd-sound .ico-on{display:none}
+.doom-cd-sound.on{background:var(--dc-a);color:#04120c;border-color:var(--dc-a)}
+.doom-cd-sound.on .ico-on{display:block}
+.doom-cd-sound.on .ico-off{display:none}
+
+@media (max-width:600px){
+  .doom-cd{padding:52px 12px 60px}
+  .doom-cd-unit{border-radius:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .doom-cd-glow,.doom-cd-eyebrow i,.doom-cd-sec.tick,.doom-cd-done .doom-cd-title span{animation:none}
+}
