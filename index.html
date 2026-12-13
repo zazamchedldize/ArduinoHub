@@ -505,83 +505,74 @@
 
   <main>
     <!-- ===== DOOMSDAY COUNTDOWN ===== -->
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Orbitron:wght@700;900&family=Noto+Sans+Georgian:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Orbitron:wght@700;800&family=Rajdhani:wght@600&display=swap" rel="stylesheet">
     <style>
-      #dd17 {
+      html body #dd17 {
         box-sizing: border-box; position: relative; isolation: isolate; overflow: hidden;
-        width: min(1280px, calc(100% - 24px)); min-height: min(640px, 85vh);
-        margin: 28px auto 40px; padding: clamp(48px, 7vw, 96px) clamp(12px, 3vw, 40px);
-        display: flex; flex-direction: column; justify-content: center; align-items: center;
-        text-align: center; color: #eaffea; border-radius: 24px; border: 1px solid #4dff88;
-        background: radial-gradient(ellipse at 50% 45%, #11703a 0%, #06301a 35%, #010a05 75%);
-        box-shadow: 0 0 18px #39ff6a99, 0 0 80px #1fd15566, inset 0 0 120px #000;
+        width: min(1216px, calc(100% - 24px)); margin: 26px auto 40px; padding: 72px clamp(10px, 3vw, 32px) 60px;
+        text-align: center; border-radius: 16px; border: 1px solid #39ff6a55;
+        background:
+          radial-gradient(ellipse at 50% -10%, #1fd15566, transparent 58%),
+          radial-gradient(ellipse at 50% 120%, #39ff6a33, transparent 60%),
+          linear-gradient(#08110b, #030604);
+        box-shadow: 0 0 50px #1fd15540, 0 30px 90px #000a, inset 0 0 90px #000b;
       }
-      #dd17::before, #dd17::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
       #dd17::before {
-        width: 900px; height: 900px; left: 50%; top: 50%; margin: -450px; border-radius: 50%;
-        background: repeating-conic-gradient(#5cff8f2e 0 4deg, transparent 4deg 18deg);
-        -webkit-mask: radial-gradient(circle, transparent 18%, #000 32%, transparent 68%);
-        mask: radial-gradient(circle, transparent 18%, #000 32%, transparent 68%);
-        animation: dd17-spin 60s linear infinite;
+        content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+        background: repeating-linear-gradient(0deg, #9dffb40b 0 1px, transparent 1px 3px);
       }
       #dd17::after {
-        inset: 0 0 -200px;
-        background:
-          radial-gradient(circle, #b6ffc8 0 1.5px, transparent 3px) 0 0 / 130px 200px,
-          radial-gradient(circle, #39ff6a 0 2px, transparent 5px) 60px 90px / 190px 200px;
-        opacity: .55; animation: dd17-rise 9s linear infinite;
+        content: ""; position: absolute; top: 0; left: -40%; width: 40%; height: 100%; z-index: -1; pointer-events: none;
+        background: linear-gradient(100deg, transparent, #7cff9f1c, transparent);
+        animation: dd17-sweep 7s ease-in-out infinite;
       }
-      #dd17 h2 { margin: 0; font-family: "Cinzel", serif; font-weight: 900; line-height: 1.05; text-transform: uppercase; }
+      #dd17 i.c { position: absolute; width: 30px; height: 30px; border: 0 solid #62ff94; filter: drop-shadow(0 0 6px #39ff6a); }
+      #dd17 .tl { top: 14px; left: 14px; border-width: 2px 0 0 2px !important; }
+      #dd17 .tr { top: 14px; right: 14px; border-width: 2px 2px 0 0 !important; }
+      #dd17 .bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px !important; }
+      #dd17 .br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0 !important; }
+      html body #dd17 h2 {
+        margin: 0; font-family: "Bebas Neue", Impact, sans-serif; font-weight: 400; line-height: .95; text-shadow: none;
+      }
       #dd17 h2 span {
-        display: block; font-size: clamp(1.4rem, 5vw, 3.4rem); letter-spacing: .4em; padding-left: .4em;
-        color: #d9ffe2; text-shadow: 0 0 12px #39ff6a, 0 0 36px #39ff6a;
+        display: block; font-size: clamp(24px, 5vw, 58px); letter-spacing: .5em; padding-left: .5em;
+        color: #e4ffea; text-shadow: 0 0 18px #39ff6a99;
       }
       #dd17 h2 strong {
-        display: block; font-size: clamp(2.3rem, 11.5vw, 9rem); letter-spacing: .03em;
-        background: linear-gradient(#f4fff6 10%, #8dffa9 45%, #17a64a 70%, #b9ffcb);
-        -webkit-background-clip: text; background-clip: text; color: transparent;
-        animation: dd17-glow 3s ease-in-out infinite;
+        display: block; font-weight: 400; font-size: clamp(68px, 17vw, 210px); letter-spacing: .06em; padding-left: .06em;
+        background: linear-gradient(#f0fff3, #6dff93 42%, #0f7a34 58%, #52f27f 78%, #d4ffde);
+        -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 0 26px #39ff6a80) drop-shadow(0 4px 0 #000a);
       }
-      #dd17 .dd17-sub {
-        margin: 20px 0 40px; font: 700 clamp(.95rem, 2.5vw, 1.25rem)/1.6 "Noto Sans Georgian", sans-serif;
-        color: #c4f5cf; text-shadow: 0 0 10px #39ff6a;
-      }
-      #dd17 .dd17-grid {
-        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: clamp(6px, 2vw, 26px); width: 100%; max-width: 960px;
-      }
-      #dd17 .dd17-grid div {
-        padding: clamp(14px, 3vw, 34px) 2px; border-radius: 16px; border: 1px solid #62ff94;
-        background: linear-gradient(#0d4522dd, #010d06ee);
-        box-shadow: 0 0 16px #39ff6a88, 0 14px 40px #000a, inset 0 0 30px #39ff6a40;
+      #dd17 .rule { height: 1px; max-width: 560px; margin: 26px auto 34px; background: linear-gradient(90deg, transparent, #62ff94, transparent); box-shadow: 0 0 14px #39ff6a; }
+      #dd17 .row { display: flex; justify-content: center; align-items: center; gap: clamp(4px, 1.6vw, 18px); }
+      #dd17 .u {
+        width: clamp(64px, 17vw, 160px); min-width: 0; padding: clamp(12px, 2.2vw, 24px) 2px;
+        background: linear-gradient(#ffffff12, #ffffff04); border: 1px solid #39ff6a59; border-radius: 10px;
+        box-shadow: inset 0 0 24px #39ff6a1f, 0 0 22px #39ff6a33, 0 14px 34px #0009;
       }
       #dd17 b {
-        display: block; font: 900 clamp(1.7rem, 7.5vw, 5.4rem)/1.1 "Orbitron", sans-serif;
-        font-variant-numeric: tabular-nums; color: #eafff0;
-        text-shadow: 0 0 8px #7cff9f, 0 0 24px #39ff6a, 0 0 48px #19c24f;
+        display: block; font: 800 clamp(26px, 7vw, 78px)/1.05 "Orbitron", monospace;
+        font-variant-numeric: tabular-nums; color: #eafff0; text-shadow: 0 0 18px #39ff6acc, 0 0 2px #fff;
       }
-      #dd17 .dd17-grid span { font: 700 clamp(.65rem, 2.2vw, 1rem)/1.8 "Noto Sans Georgian", sans-serif; color: #a5e8b4; }
-      #dd17 .dd17-done { font: 900 clamp(1.5rem, 6vw, 3.6rem)/1.3 "Cinzel", serif; color: #9dffb4; text-shadow: 0 0 24px #39ff6a; }
-      @keyframes dd17-spin { to { transform: rotate(360deg); } }
-      @keyframes dd17-rise { to { transform: translateY(-200px); } }
-      @keyframes dd17-glow {
-        0%, 100% { filter: drop-shadow(0 0 10px #39ff6a99); }
-        50% { filter: drop-shadow(0 0 34px #39ff6a); }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        #dd17::before, #dd17::after, #dd17 h2 strong { animation: none; }
-      }
+      #dd17 b.tick { animation: dd17-tick .35s ease-out; }
+      #dd17 .u span { display: block; margin-top: 8px; font: 600 clamp(10px, 1.6vw, 14px)/1.4 "FiraGO", "Noto Sans Georgian", sans-serif; letter-spacing: .12em; color: #62ff94; }
+      #dd17 em { font: normal 700 clamp(18px, 4vw, 44px)/1 "Orbitron", monospace; color: #39ff6a; text-shadow: 0 0 14px #39ff6a; animation: dd17-blink 1s steps(2, jump-none) infinite; }
+      #dd17 .date { margin: 32px 0 0; font: 600 clamp(13px, 2vw, 17px)/1.5 "Rajdhani", "FiraGO", sans-serif; letter-spacing: .2em; color: #b5dcbf; }
+      #dd17 .dd17-done { font: 400 clamp(30px, 6vw, 64px)/1.1 "Bebas Neue", Impact, sans-serif; letter-spacing: .12em; color: #d4ffde; text-shadow: 0 0 28px #39ff6a; }
+      @keyframes dd17-sweep { 60%, 100% { transform: translateX(420%); } }
+      @keyframes dd17-tick { from { transform: translateY(-6px); opacity: .35; } }
+      @keyframes dd17-blink { 50% { opacity: .25; } }
+      @media (max-width: 520px) { #dd17 em { display: none; } #dd17 .u { width: auto; flex: 1 1 0; } }
+      @media (prefers-reduced-motion: reduce) { #dd17::after, #dd17 b.tick, #dd17 em { animation: none !important; } }
     </style>
 
     <section id="dd17" aria-labelledby="dd17-title">
-      <h2 id="dd17-title"><span>Avengers:</span> <strong>Doomsday</strong></h2>
-      <p class="dd17-sub">17 დეკემბერი, 15:00</p>
-      <div class="dd17-grid" id="dd17-grid" role="timer">
-        <div><b id="dd17-d">00</b><span>დღე</span></div>
-        <div><b id="dd17-h">00</b><span>საათი</span></div>
-        <div><b id="dd17-m">00</b><span>წუთი</span></div>
-        <div><b id="dd17-s">00</b><span>წამი</span></div>
-      </div>
+      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+      <h2 id="dd17-title"><span>AVENGERS:</span> <strong>DOOMSDAY</strong></h2>
+      <div class="rule"></div>
+      <div class="row" id="dd17-grid" role="timer"><div class="u"><b id="dd17-d">00</b><span>დღე</span></div><em aria-hidden="true">:</em><div class="u"><b id="dd17-h">00</b><span>საათი</span></div><em aria-hidden="true">:</em><div class="u"><b id="dd17-m">00</b><span>წუთი</span></div><em aria-hidden="true">:</em><div class="u"><b id="dd17-s">00</b><span>წამი</span></div></div>
+      <p class="date">17 დეკემბერი, 15:00</p>
     </section>
 
     <script>
@@ -592,7 +583,10 @@
         var timer;
 
         function set(id, v) {
-          document.getElementById("dd17-" + id).textContent = String(v).padStart(2, "0");
+          var el = document.getElementById("dd17-" + id), t = String(v).padStart(2, "0");
+          if (el.textContent === t) return;
+          el.textContent = t;
+          el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick");
         }
 
         function tick() {
