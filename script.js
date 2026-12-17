@@ -4488,9 +4488,12 @@ function renderHomeMeeting(meeting) {
   const badge = $('#cm-badge')
   const pad = n => String(n).padStart(2, '0')
 
-  const showDone = () => {
-    badge.textContent = 'შეხვედრა გაიმართა'
-    badge.classList.add('done')
+    const showDone = () => {
+    if (badge) {
+      badge.textContent = 'შეხვედრა გაიმართა'
+      badge.classList.add('done')
+    }
+
     box.innerHTML = `
       <p class="cm-done-note">
         ეს შეხვედრა უკვე გაიმართა. შემდეგი შეხვედრის თარიღი მალე გამოქვეყნდება.
