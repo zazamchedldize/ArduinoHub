@@ -504,86 +504,95 @@
 
 
   <main>
-    <!-- ===== DOOMSDAY COUNTDOWN ===== -->
+    <!-- ===== SECRET WARS COUNTDOWN ===== -->
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Orbitron:wght@700;800&family=Rajdhani:wght@600&display=swap" rel="stylesheet">
     <style>
-      html body #dd17 {
+      html body #sw17 {
         box-sizing: border-box; position: relative; isolation: isolate; overflow: hidden;
         width: min(1216px, calc(100% - 24px)); margin: 26px auto 40px; padding: 72px clamp(10px, 3vw, 32px) 60px;
-        text-align: center; border-radius: 16px; border: 1px solid #39ff6a55;
+        text-align: center; border-radius: 16px; border: 1px solid #d4a63a55;
         background:
-          radial-gradient(ellipse at 50% -10%, #1fd15566, transparent 58%),
-          radial-gradient(ellipse at 50% 120%, #39ff6a33, transparent 60%),
-          linear-gradient(#08110b, #030604);
-        box-shadow: 0 0 50px #1fd15540, 0 30px 90px #000a, inset 0 0 90px #000b;
+          radial-gradient(ellipse at 50% -10%, #b3121f66, transparent 58%),
+          radial-gradient(ellipse at 50% 120%, #d4a63a33, transparent 60%),
+          linear-gradient(#1a0508, #060203);
+        box-shadow: 0 0 50px #b3121f40, 0 30px 90px #000a, inset 0 0 90px #000b;
       }
-      #dd17::before {
+      #sw17::before {
         content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-        background: repeating-linear-gradient(0deg, #9dffb40b 0 1px, transparent 1px 3px);
+        background: repeating-linear-gradient(0deg, #ffb08a0b 0 1px, transparent 1px 3px);
       }
-      #dd17::after {
+      #sw17::after {
         content: ""; position: absolute; top: 0; left: -40%; width: 40%; height: 100%; z-index: -1; pointer-events: none;
-        background: linear-gradient(100deg, transparent, #7cff9f1c, transparent);
-        animation: dd17-sweep 7s ease-in-out infinite;
+        background: linear-gradient(100deg, transparent, #ffd9781c, transparent);
+        animation: sw17-sweep 7s ease-in-out infinite;
       }
-      #dd17 i.c { position: absolute; width: 30px; height: 30px; border: 0 solid #62ff94; filter: drop-shadow(0 0 6px #39ff6a); }
-      #dd17 .tl { top: 14px; left: 14px; border-width: 2px 0 0 2px !important; }
-      #dd17 .tr { top: 14px; right: 14px; border-width: 2px 2px 0 0 !important; }
-      #dd17 .bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px !important; }
-      #dd17 .br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0 !important; }
-      html body #dd17 h2 {
+      #sw17 i.c { position: absolute; width: 30px; height: 30px; border: 0 solid #e8bd55; filter: drop-shadow(0 0 6px #d4a63a); }
+      #sw17 .tl { top: 14px; left: 14px; border-width: 2px 0 0 2px !important; }
+      #sw17 .tr { top: 14px; right: 14px; border-width: 2px 2px 0 0 !important; }
+      #sw17 .bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px !important; }
+      #sw17 .br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0 !important; }
+      html body #sw17 h2 {
         margin: 0; font-family: "Bebas Neue", Impact, sans-serif; font-weight: 400; line-height: .95; text-shadow: none;
       }
-      #dd17 h2 span {
+      #sw17 h2 span {
         display: block; font-size: clamp(24px, 5vw, 58px); letter-spacing: .5em; padding-left: .5em;
-        color: #e4ffea; text-shadow: 0 0 18px #39ff6a99;
+        color: #ffe9e0; text-shadow: 0 0 18px #d4a63a99;
       }
-      #dd17 h2 strong {
+      #sw17 h2 strong {
         display: block; font-weight: 400; font-size: clamp(68px, 17vw, 210px); letter-spacing: .06em; padding-left: .06em;
-        background: linear-gradient(#f0fff3, #6dff93 42%, #0f7a34 58%, #52f27f 78%, #d4ffde);
+        background: linear-gradient(#fff6dc, #ffd36b 42%, #8a1a12 58%, #e0a93c 78%, #ffe9b0);
         -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
-        filter: drop-shadow(0 0 26px #39ff6a80) drop-shadow(0 4px 0 #000a);
+        filter: drop-shadow(0 0 26px #d4a63a80) drop-shadow(0 4px 0 #000a);
       }
-      #dd17 .rule { height: 1px; max-width: 560px; margin: 26px auto 34px; background: linear-gradient(90deg, transparent, #62ff94, transparent); box-shadow: 0 0 14px #39ff6a; }
-      #dd17 .row { display: flex; justify-content: center; align-items: center; gap: clamp(4px, 1.6vw, 18px); }
-      #dd17 .u {
+      #sw17 .rule { height: 1px; max-width: 560px; margin: 26px auto 34px; background: linear-gradient(90deg, transparent, #e8bd55, transparent); box-shadow: 0 0 14px #d4a63a; }
+      #sw17 .row { display: flex; justify-content: center; align-items: center; gap: clamp(4px, 1.6vw, 18px); }
+      #sw17 .u {
         width: clamp(64px, 17vw, 160px); min-width: 0; padding: clamp(12px, 2.2vw, 24px) 2px;
-        background: linear-gradient(#ffffff12, #ffffff04); border: 1px solid #39ff6a59; border-radius: 10px;
-        box-shadow: inset 0 0 24px #39ff6a1f, 0 0 22px #39ff6a33, 0 14px 34px #0009;
+        background: linear-gradient(#ffffff12, #ffffff04); border: 1px solid #d4a63a59; border-radius: 10px;
+        box-shadow: inset 0 0 24px #d4a63a1f, 0 0 22px #d4a63a33, 0 14px 34px #0009;
       }
-      #dd17 b {
+      #sw17 b {
         display: block; font: 800 clamp(26px, 7vw, 78px)/1.05 "Orbitron", monospace;
-        font-variant-numeric: tabular-nums; color: #eafff0; text-shadow: 0 0 18px #39ff6acc, 0 0 2px #fff;
+        font-variant-numeric: tabular-nums; color: #fff4d8; text-shadow: 0 0 18px #d4a63acc, 0 0 2px #fff;
       }
-      #dd17 b.tick { animation: dd17-tick .35s ease-out; }
-      #dd17 .u span { display: block; margin-top: 8px; font: 600 clamp(10px, 1.6vw, 14px)/1.4 "FiraGO", "Noto Sans Georgian", sans-serif; letter-spacing: .12em; color: #62ff94; }
-      #dd17 em { font: normal 700 clamp(18px, 4vw, 44px)/1 "Orbitron", monospace; color: #39ff6a; text-shadow: 0 0 14px #39ff6a; animation: dd17-blink 1s steps(2, jump-none) infinite; }
-      #dd17 .date { margin: 32px 0 0; font: 600 clamp(13px, 2vw, 17px)/1.5 "Rajdhani", "FiraGO", sans-serif; letter-spacing: .2em; color: #b5dcbf; }
-      #dd17 .dd17-done { font: 400 clamp(30px, 6vw, 64px)/1.1 "Bebas Neue", Impact, sans-serif; letter-spacing: .12em; color: #d4ffde; text-shadow: 0 0 28px #39ff6a; }
-      @keyframes dd17-sweep { 60%, 100% { transform: translateX(420%); } }
-      @keyframes dd17-tick { from { transform: translateY(-6px); opacity: .35; } }
-      @keyframes dd17-blink { 50% { opacity: .25; } }
-      @media (max-width: 520px) { #dd17 em { display: none; } #dd17 .u { width: auto; flex: 1 1 0; } }
-      @media (prefers-reduced-motion: reduce) { #dd17::after, #dd17 b.tick, #dd17 em { animation: none !important; } }
+      #sw17 b.tick { animation: sw17-tick .35s ease-out; }
+      #sw17 .u span { display: block; margin-top: 8px; font: 600 clamp(10px, 1.6vw, 14px)/1.4 "FiraGO", "Noto Sans Georgian", sans-serif; letter-spacing: .12em; color: #e8bd55; }
+      #sw17 em { font: normal 700 clamp(18px, 4vw, 44px)/1 "Orbitron", monospace; color: #d4a63a; text-shadow: 0 0 14px #d4a63a; animation: sw17-blink 1s steps(2, jump-none) infinite; }
+      #sw17 .date { margin: 32px 0 0; font: 600 clamp(13px, 2vw, 17px)/1.5 "Rajdhani", "FiraGO", sans-serif; letter-spacing: .2em; color: #e6cfc0; }
+      #sw17 .sw17-done { font: 400 clamp(30px, 6vw, 64px)/1.1 "Bebas Neue", Impact, sans-serif; letter-spacing: .12em; color: #ffe9b0; text-shadow: 0 0 28px #d4a63a; }
+      @keyframes sw17-sweep { 60%, 100% { transform: translateX(420%); } }
+      @keyframes sw17-tick { from { transform: translateY(-6px); opacity: .35; } }
+      @keyframes sw17-blink { 50% { opacity: .25; } }
+      @media (max-width: 520px) { #sw17 em { display: none; } #sw17 .u { width: auto; flex: 1 1 0; } }
+      @media (prefers-reduced-motion: reduce) { #sw17::after, #sw17 b.tick, #sw17 em { animation: none !important; } }
+      /* ფონის ფოტო: ჩადე doom.jpg index.html-ის გვერდით */
+      html body #sw17 {
+        background:
+          linear-gradient(180deg, #14030699 0%, #0a0204b3 55%, #060203f2 100%),
+          url("doom.png") center top / cover no-repeat,
+          radial-gradient(ellipse at 50% -10%, #b3121f99, transparent 60%),
+          radial-gradient(ellipse at 50% 120%, #1f7a4544, transparent 60%),
+          #0a0204;
+      }
     </style>
 
-    <section id="dd17" aria-labelledby="dd17-title">
+    <section id="sw17" aria-labelledby="sw17-title">
       <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
-      <h2 id="dd17-title"><span>AVENGERS:</span> <strong>DOOMSDAY</strong></h2>
+      <h2 id="sw17-title"><span>AVENGERS:</span> <strong>SECRET WARS</strong></h2>
       <div class="rule"></div>
-      <div class="row" id="dd17-grid" role="timer"><div class="u"><b id="dd17-d">00</b><span>დღე</span></div><em aria-hidden="true">:</em><div class="u"><b id="dd17-h">00</b><span>საათი</span></div><em aria-hidden="true">:</em><div class="u"><b id="dd17-m">00</b><span>წუთი</span></div><em aria-hidden="true">:</em><div class="u"><b id="dd17-s">00</b><span>წამი</span></div></div>
-      <p class="date">17 დეკემბერი, 15:00</p>
+      <div class="row" id="sw17-grid" role="timer"><div class="u"><b id="sw17-d">00</b><span>დღე</span></div><em aria-hidden="true">:</em><div class="u"><b id="sw17-h">00</b><span>საათი</span></div><em aria-hidden="true">:</em><div class="u"><b id="sw17-m">00</b><span>წუთი</span></div><em aria-hidden="true">:</em><div class="u"><b id="sw17-s">00</b><span>წამი</span></div></div>
+      <p class="date">17 დეკემბერი, 2027, 15:00</p>
     </section>
 
     <script>
       (function () {
         // თარიღის შესაცვლელად შეცვალე ეს ხაზი (+04:00 = თბილისის დრო)
-        var target = new Date("2026-12-17T15:00:00+04:00").getTime();
-        var grid = document.getElementById("dd17-grid");
+        var target = new Date("2027-12-17T15:00:00+04:00").getTime();
+        var grid = document.getElementById("sw17-grid");
         var timer;
 
         function set(id, v) {
-          var el = document.getElementById("dd17-" + id), t = String(v).padStart(2, "0");
+          var el = document.getElementById("sw17-" + id), t = String(v).padStart(2, "0");
           if (el.textContent === t) return;
           el.textContent = t;
           el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick");
@@ -593,7 +602,7 @@
           var left = Math.ceil((target - Date.now()) / 1000);
           if (left <= 0) {
             clearInterval(timer);
-            grid.outerHTML = '<div class="dd17-done">AVENGERS: DOOMSDAY HAS ARRIVED</div>';
+            grid.outerHTML = '<div class="sw17-done">AVENGERS: SECRET WARS HAS ARRIVED</div>';
             return false;
           }
           set("d", Math.floor(left / 86400));
@@ -606,7 +615,7 @@
         if (tick()) timer = setInterval(tick, 1000);
       })();
     </script>
-    <!-- ===== / DOOMSDAY COUNTDOWN ===== -->
+    <!-- ===== / SECRET WARS COUNTDOWN ===== -->
 
 
     
